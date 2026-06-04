@@ -4,57 +4,59 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 50%, #1fca88 100%);
+  background: var(--bg-dark-radial);
   padding: 20px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-outfit);
 }
 
 .login-card {
-  background: white;
-  border-radius: 1rem;
-  box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.25);border: 1px solid #f3f4f6;
-  border: 1px solid #f3f4f6;
-  backdrop-filter: blur(10px);
+  background: var(--bg-glass);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glow);
   padding: 0 0 24px;
   overflow: hidden;
   width: 100%;
-  max-width: 500px;
+  max-width: 450px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-
-.login-card:hover{
-  box-shadow: 0 4px 12px rgba(25, 36, 70, 0.3);
-  transition: box-shadow 0.4 ease-out;
+.login-card:hover {
+  border-color: var(--border-glass-glow);
+  box-shadow: 0 10px 40px rgba(99, 102, 241, 0.15);
 }
-
 
 /* Header */
 .login-header {
-    background: linear-gradient(135deg, #1fca88 0%, #16a085 100%);
-    color: white;
-    padding: 30px 40px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.08) 100%);
+  border-bottom: 1px solid var(--border-glass);
+  padding: 2.5rem 2.5rem 2rem;
+  text-align: center;
 }
 
-
 .login-title {
-  font-size: 28px;
-  font-weight: 600;
-  margin: 0 0 6px ;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
 }
 
 .login-subtitle {
-  font-size: 14px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
   margin: 0;
   font-weight: 400;
-  opacity: 0.8;
 }
 
 /* Form */
 .login-form {
-    padding: 30px 40px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  padding: 2rem 2.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .lform-group {
@@ -63,11 +65,10 @@
 }
 
 .lform-group label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #334155;
-  margin-top: 8px;
-  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
 }
 
 .linput-wrapper {
@@ -75,87 +76,99 @@
   flex-direction: column;
 }
 
-
 .linput-container {
   position: relative;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .linput-icon {
-    position: absolute;
-    left: 14px;
-    color: #94a3b8;
-    width: 20px;
-    height: 20px;
-    pointer-events: none;
+  position: absolute;
+  left: 1rem;
+  color: var(--text-muted);
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
 }
 
 .lform-input {
   width: 100%;
-  padding: 24px 16px 16px 48px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 16px;
-  color: #334155;
-    transition: border-color 0.2s ease;
-    outline-offset: 2px;
+  padding: 0.85rem 1rem 0.85rem 2.75rem;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-input);
+  font-size: 0.95rem;
+  color: #ffffff;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.lform-input::placeholder {
+  color: var(--text-muted);
 }
 
 .lform-input:focus {
-  border-color: #3b82f6;
- outline: none;
+  border-color: var(--accent-color);
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+  outline: none;
 }
 
-.linput-container:hover  .lform-input:not(:focus) {
-  border-color: black; 
+.linput-container:hover .lform-input:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.2);
 }
-
 
 .lform-input.error {
   border-color: #ef4444;
-  background: #fef2f2;
+  background: rgba(239, 68, 68, 0.08);
 }
 
 .lform-input.error:focus {
   border-color: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
 }
 
 .lpassword-toggle {
   position: absolute;
-  right: 16px;
+  right: 1rem;
   top: 50%;
   transform: translateY(-50%);
   background: none;
   border: none;
   cursor: pointer;
-  color: #9ca3af;
+  color: var(--text-muted);
   padding: 4px;
   border-radius: 6px;
   transition: all 0.2s ease;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .lpassword-toggle:hover {
-  color: black;
+  color: #ffffff;
+}
+
+.lpassword-toggle svg {
+  width: 18px;
+  height: 18px;
 }
 
 .lerror-message {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
   color: #ef4444;
-  font-size: 14px;
-  margin-top: 4px;
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
 }
 
 .lerror-icon {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
-  top: 3px;
-  position: relative;
 }
 
 /* Form Options */
@@ -163,7 +176,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 8px 0;
+  margin: 0.25rem 0;
 }
 
 .checkbox-container {
@@ -179,24 +192,23 @@
 }
 
 .checkbox-checkmark {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #d1d5db;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-glass);
   border-radius: 4px;
   position: relative;
   transition: all 0.2s ease;
-  background: white;
+  background: rgba(15, 23, 42, 0.6);
 }
 
 .checkbox-container:hover .checkbox-checkmark {
-  border-color: #94a3b8;       
-  background-color: #f1f5f9;   
-  transition: all 0.2s ease;
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(30, 41, 59, 0.6);
 }
 
 .checkbox-input:checked + .checkbox-checkmark {
-  background: #16a085;
-  border-color: #16a085;
+  background: var(--accent-gradient);
+  border-color: var(--accent-color);
 }
 
 .checkbox-input:checked + .checkbox-checkmark::after {
@@ -204,25 +216,26 @@
   position: absolute;
   left: 6px;
   top: 2px;
-  width: 6px;
-  height: 10px;
+  width: 4px;
+  height: 8px;
   border: solid white;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
 
 .checkbox-label {
-  font-size: 14px;
-  color: #374151;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
 .forgot-password-link {
-  color: #2563eb;
+  color: var(--accent-color);
   text-decoration: none;
   position: relative;
   cursor: pointer;
   transition: color 0.3s ease;
-  font-weight: 550 ;
+  font-weight: 500;
+  font-size: 0.85rem;
 }
 
 .forgot-password-link:after {
@@ -231,38 +244,42 @@
   left: 0;
   bottom: -2px;
   width: 0;
-  height: 2px;
-  background-color: #2563eb;
+  height: 1px;
+  background-color: var(--accent-color);
   transition: width 0.3s ease;
 }
 
 .forgot-password-link:hover {
-  color: #2563eb;
+  color: #a855f7;
 }
 
 .forgot-password-link:hover:after {
   width: 100%;
+  background-color: #a855f7;
 }
 
 /* Submit Button */
 .lsubmit-button {
-    width: 100%;
-    padding: 16px;
-    background: linear-gradient(135deg, #1fca88 0%, #149e6e 100%);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
+  width: 100%;
+  padding: 0.85rem;
+  background: var(--accent-gradient);
+  color: white;
+  border: none;
+  border-radius: var(--radius-input);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px var(--accent-glow);
+  font-family: var(--font-outfit);
 }
 
 .lsubmit-button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+  background: var(--accent-gradient-hover);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
 }
 
 .lsubmit-button:active:not(:disabled) {
@@ -283,8 +300,8 @@
 }
 
 .lloading-spinner {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-top: 2px solid white;
   border-radius: 50%;
@@ -296,46 +313,28 @@
   100% { transform: rotate(360deg); }
 }
 
-/* Divider */
-.divider {
-  position: relative;
-  text-align: center;
-  margin: 32px 0;
-}
-
-.divider::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: #e5e7eb;
-}
-
-
 /* Sign Up Section */
 .signup-section {
   text-align: center;
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e5e7eb;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-glass);
 }
 
-
 .signup-link {
-    text-align: center;
-    margin-top: 1rem;
-    font-size: 14px;
+  text-align: center;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
 }
 
 .signup-link a {
-  color: #2563eb;
+  color: var(--accent-color);
   text-decoration: none;
   position: relative;
   cursor: pointer;
   transition: color 0.3s ease;
-  font-weight: 600 ;
+  font-weight: 600;
 }
 
 .signup-link a:after {
@@ -344,16 +343,16 @@
   left: 0;
   bottom: -2px;
   width: 0;
-  height: 2px;
-  background-color: #2563eb;
+  height: 1px;
+  background-color: var(--accent-color);
   transition: width 0.3s ease;
 }
 
-.signup-link a :hover {
-  color: #0056b3;
+.signup-link a:hover {
+  color: #a855f7;
 }
 
 .signup-link a:hover:after {
-  width:100%;
+  width: 100%;
+  background-color: #a855f7;
 }
-

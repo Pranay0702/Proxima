@@ -6,17 +6,12 @@ import LoginGuard from './shared/guards/loginGuard.tsx';
 import AuthGuard from './shared/guards/authGurard.tsx';
 import Network from './pages/network/network.tsx';
 import Profile from './pages/profile/profile.tsx';
+import Landing from './pages/landing/landing.tsx';
 
 function App() {
-  const isLoggedIn = localStorage.getItem('token') && localStorage.getItem('currentUser');
-
   return (
     <Routes>
-      <Route path='/' element={
-        isLoggedIn
-          ?<Navigate to="/home" replace/>
-          :<Navigate to="/login" replace/>
-      } />
+      <Route path='/' element={<Landing />} />
 
       <Route path = '/register' element=
       {
