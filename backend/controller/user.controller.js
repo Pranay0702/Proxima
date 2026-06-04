@@ -1,6 +1,7 @@
 import User from '../model/user.model.js';
 import multer from "multer";
 import path from "path";
+import bcrypt from 'bcryptjs';
 
 // Storage configuration
 const storage = multer.diskStorage({
@@ -67,7 +68,7 @@ export async function getUserID(req, res){
 export async function updateUser (req,res){
   try{
     const userId = req.user.id;
-    const {username, email, location, jobTitle, company,phone,description,skills,password} = req.body;
+    const {username, email, location, jobTitle, company,phone,description,skills,experience,education,password} = req.body;
     const updates = {};
     if (username) updates.username = username;
     if (email) updates.email = email;
@@ -77,7 +78,11 @@ export async function updateUser (req,res){
     if (phone) updates.phone = phone;
     if (description) updates.description = description;
     if (skills) updates.skills = JSON.parse(skills);
-    if (password) updates.password = password;
+    if (experience) updates.experience = JSON.parse(experience);
+    if (education) updates.education = JSON.parse(education);
+    if (password) {
+      updates.password = await bcrypt.hash(password, 10);
+    }
 
     if (req.files?.profileImage) {
       updates.profileImage = req.files.profileImage[0].path;
