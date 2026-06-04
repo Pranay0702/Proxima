@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import profile1 from '../../imgs/profile1.jpg';
-import cover1 from '../../imgs/cover1.png'
+import cover1 from '../../imgs/cover1.png';
 import { getUserprofile } from "../../shared/config/api";
-import { User1,Experience,Education,Notification } from "../../shared/interfaces/register.interface";
-import "./profile.css";
-import { ArrowLeft, Camera, Edit3, Plus, Save, X, Lock, EyeOff, Eye, MapPin, Mail, Phone, Globe, Calendar, Briefcase, Award } from 'lucide-react';
+import { User1, Experience, Education } from "../../shared/interfaces/register.interface";
+import { ArrowLeft, Camera, Edit3, Plus, Save, X, Lock, EyeOff, Eye, MapPin, Mail, Phone, Calendar, Briefcase, Award } from 'lucide-react';
 
 interface EditUser extends Omit<User1, "profileImage" | "coverImage"> {
     profileImage?: string | File;
@@ -43,7 +42,7 @@ export default function Profile() {
         fetchProfile();
     }, []);
 
-    const onBack = () =>{
+    const onBack = () => {
         window.history.back();
     };
 
@@ -51,77 +50,77 @@ export default function Profile() {
         if (!editForm) return;
         setEditForm({
             ...editForm,
-            [e.target.name]:e.target.value,
+            [e.target.name]: e.target.value,
         });
     };
 
     const handleAddSkill = () => {
-        if(!editForm || !newSkill.trim()) return;
+        if (!editForm || !newSkill.trim()) return;
         if (editForm.skills?.includes(newSkill.trim())) return;
-        setEditForm(prev => prev?{...prev, skills:[...(prev.skills || []), newSkill.trim()]}:prev);
-        setNewSkill("")
+        setEditForm(prev => prev ? { ...prev, skills: [...(prev.skills || []), newSkill.trim()] } : prev);
+        setNewSkill("");
     };
 
     const handleRemoveSkill = (skill: string) => {
         if (!editForm) return;
-        setEditForm(prev => prev? {...prev, skills:(prev.skills||[]).filter(s=>s!==skill)}:prev);
+        setEditForm(prev => prev ? { ...prev, skills: (prev.skills || []).filter(s => s !== skill) } : prev);
     };
 
     const handleCancel = () => {
         setIsEditing(false);
         setEditForm(user); // resets the changes made
         setShowPasswordChange(false);
-        setPasswordForm({currentPassword:"",newPassword:"",confirmPassword:""}); 
+        setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
     };
 
     const handleSave = async () => {
-    if (!editForm) return;
+        if (!editForm) return;
 
-    // Password check
-    if (showPasswordChange && passwordForm.newPassword !== passwordForm.confirmPassword) {
-        alert("Passwords do not match!");
-        return;
-    }
-
-    try {
-        const formData = new FormData();
-
-        // Append all editable fields
-        if (editForm.username) formData.append("username", editForm.username);
-        if (editForm.email) formData.append("email", editForm.email);
-        if (editForm.location) formData.append("location", editForm.location);
-        if (editForm.jobTitle) formData.append("jobTitle", editForm.jobTitle);
-        if (editForm.company) formData.append("company", editForm.company);
-        if (editForm.phone) formData.append("phone", editForm.phone);
-        if (editForm.description) formData.append("description", editForm.description);
-        if (editForm.skills) formData.append("skills", JSON.stringify(editForm.skills)); // arrays must be stringified
-        if (editForm.experience) formData.append("experience", JSON.stringify(editForm.experience));
-        if (editForm.education) formData.append("education", JSON.stringify(editForm.education));
-
-        // Append files only if they are File objects
-        if (editForm.profileImage instanceof File) formData.append("profileImage", editForm.profileImage);
-        if (editForm.coverImage instanceof File) formData.append("coverImage", editForm.coverImage);
-
-        // Append new password if changing
-        if (showPasswordChange && passwordForm.newPassword) {
-            formData.append("password", passwordForm.newPassword);
+        // Password check
+        if (showPasswordChange && passwordForm.newPassword !== passwordForm.confirmPassword) {
+            alert("Passwords do not match!");
+            return;
         }
 
-        const res = await fetch("http://localhost:3000/api/users/upprofile", {
-            method: "PUT",
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-            body: formData,
-        });
+        try {
+            const formData = new FormData();
 
-        if (!res.ok) throw new Error("Failed to update profile");
+            // Append all editable fields
+            if (editForm.username) formData.append("username", editForm.username);
+            if (editForm.email) formData.append("email", editForm.email);
+            if (editForm.location) formData.append("location", editForm.location);
+            if (editForm.jobTitle) formData.append("jobTitle", editForm.jobTitle);
+            if (editForm.company) formData.append("company", editForm.company);
+            if (editForm.phone) formData.append("phone", editForm.phone);
+            if (editForm.description) formData.append("description", editForm.description);
+            if (editForm.skills) formData.append("skills", JSON.stringify(editForm.skills)); // arrays must be stringified
+            if (editForm.experience) formData.append("experience", JSON.stringify(editForm.experience));
+            if (editForm.education) formData.append("education", JSON.stringify(editForm.education));
 
-        const data = await res.json();
-        setUser(data.user);
-        setIsEditing(false);
-        setShowPasswordChange(false);
-        setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
+            // Append files only if they are File objects
+            if (editForm.profileImage instanceof File) formData.append("profileImage", editForm.profileImage);
+            if (editForm.coverImage instanceof File) formData.append("coverImage", editForm.coverImage);
+
+            // Append new password if changing
+            if (showPasswordChange && passwordForm.newPassword) {
+                formData.append("password", passwordForm.newPassword);
+            }
+
+            const res = await fetch("http://localhost:3000/api/users/upprofile", {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+                body: formData,
+            });
+
+            if (!res.ok) throw new Error("Failed to update profile");
+
+            const data = await res.json();
+            setUser(data.user);
+            setIsEditing(false);
+            setShowPasswordChange(false);
+            setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
         } catch (err) {
             console.error("Failed to update profile", err);
         }
@@ -141,47 +140,55 @@ export default function Profile() {
         setEditForm(prev => prev ? { ...prev, coverImage: file } : prev);
     };
 
-    const handlePasswordChange = (e:React.ChangeEvent<HTMLInputElement>)=>{
+    const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPasswordForm({
             ...passwordForm,
             [e.target.name]: e.target.value,
         });
     };
 
-    if (loading) return <div className="profile-container">Loading...</div>;
-    if (!user) return <div className="profile-container">User not found</div>;
+    if (loading) return <div className="text-center py-12 text-slate-400">Loading...</div>;
+    if (!user) return <div className="text-center py-12 text-slate-400">User not found</div>;
 
     return (
-        <div className="profile-page">
-            <div className="profile-header-bar">
-                <button onClick={onBack} className="back-button">
-                    <ArrowLeft /><span>Back to Home</span>
+        <div className="max-w-4xl mx-auto space-y-6 pb-12">
+            {/* Header bar */}
+            <div className="flex items-center justify-between pb-4 border-b border-slate-800/80">
+                <button onClick={onBack} className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span>Back</span>
                 </button>
-                <div className="profile-actions">
-                    {isEditing? (
-                        <><button type="button" onClick={handleCancel} className="cancel-button">
-                        <X/>Cancel
-                        </button>
-                        <button type="button" onClick={handleSave} className="save-button">
-                            <Save/> Save Changes
-                        </button>
-                    </>
-                    ):(
-                        <button type="button" onClick={() => setIsEditing(true)}  className="edit-button">
-                            <Edit3/> Profile
+                <div className="flex gap-3">
+                    {isEditing ? (
+                        <>
+                            <button type="button" onClick={handleCancel} className="flex items-center gap-1.5 bg-slate-850 hover:bg-slate-805 text-slate-300 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-800 transition-all">
+                                <X className="h-4.5 w-4.5" />
+                                <span>Cancel</span>
+                            </button>
+                            <button type="button" onClick={handleSave} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
+                                <Save className="h-4.5 w-4.5" />
+                                <span>Save Changes</span>
+                            </button>
+                        </>
+                    ) : (
+                        <button type="button" onClick={() => setIsEditing(true)} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
+                            <Edit3 className="h-4 w-4" />
+                            <span>Edit Profile</span>
                         </button>
                     )}
                 </div>
             </div>
 
-            <div className="profile-content">
-                <div className="cover-section">
+            {/* Profile Content block */}
+            <div className="space-y-6">
+                {/* Cover Banner */}
+                <div className="relative h-48 md:h-64 rounded-2xl overflow-hidden group border border-slate-800/80 bg-slate-900/40">
                     <img
                         src={editForm?.coverImage instanceof File
-                                ? URL.createObjectURL(editForm.coverImage)
-                                : editForm?.coverImage || cover1}
+                            ? URL.createObjectURL(editForm.coverImage)
+                            : editForm?.coverImage || cover1}
                         alt="Cover"
-                        className="cover-image"
+                        className="w-full h-full object-cover"
                     />
                     {isEditing && (
                         <>
@@ -192,22 +199,22 @@ export default function Profile() {
                                 style={{ display: "none" }}
                                 onChange={handleCoverUpload}
                             />
-                            <button type="button" onClick={() => document.getElementById('coverUpload')?.click()} className="change-cover-btn">
-                                <Camera/>
+                            <button type="button" onClick={() => document.getElementById('coverUpload')?.click()} className="absolute right-4 bottom-4 bg-slate-900/80 backdrop-blur-md hover:bg-slate-800 border border-slate-850 rounded-xl p-2.5 text-slate-200 transition-all">
+                                <Camera className="h-5 w-5" />
                             </button>
                         </>
                     )}
                 </div>
 
-                <div className="profile-info-section">
-                    <div className="avatar-section">
-                        <img src = {
-                            editForm?.profileImage instanceof File
+                {/* Avatar Banner */}
+                <div className="px-8 -mt-16 md:-mt-20 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6">
+                    <div className="relative inline-block">
+                        <img 
+                            src={editForm?.profileImage instanceof File
                                 ? URL.createObjectURL(editForm.profileImage)
-                                : editForm?.profileImage || profile1
-                            }
+                                : editForm?.profileImage || profile1}
                             alt="Profile"
-                            className="profile-avatar-large"
+                            className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-4 border-[#070913] bg-slate-950 shadow-xl"
                         />
                         {isEditing && (
                             <>
@@ -218,178 +225,175 @@ export default function Profile() {
                                     style={{ display: "none" }}
                                     onChange={handleAvatarUpload}
                                 />
-                                <button type="button" onClick={() => document.getElementById('avatarUpload')?.click()} className="change-avatar-btn">
-                                    <Camera/> Change Avatar
+                                <button type="button" onClick={() => document.getElementById('avatarUpload')?.click()} className="absolute bottom-0 right-0 bg-slate-900/80 backdrop-blur border border-slate-850 hover:bg-slate-850 rounded-xl p-2 text-[10px] text-slate-200 font-semibold transition-all flex items-center gap-1 shadow-lg">
+                                    <Camera className="h-3 w-3" />
+                                    <span>Upload</span>
                                 </button>
                             </>
                         )}
                     </div>
                 </div>
 
-                <div className="profile-details">
-                    {isEditing?(
-                        <div className="edit-form">
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label className="form-label">Username</label>
-                                    <input
-                                        type="text"
-                                        name="username"
-                                        value={editForm?.username || ""}
-                                        onChange={handleInputChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">Email</label>
-                                    <input
-                                        type="email"
-                                        name="email"
-                                        value={editForm?.email ||""}
-                                        onChange={handleInputChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                            </div>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label className="form-label">Job Title</label>
-                                    <input
-                                        type="text"
-                                        name="jobTitle"
-                                        value={editForm?.jobTitle ||""}
-                                        onChange={handleInputChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">Company</label>
-                                    <input
-                                        type="text"
-                                        name="company"
-                                        value={editForm?.company ||""}
-                                        onChange={handleInputChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                            </div>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label className="form-label">Location</label>
-                                    <input
-                                        type="text"
-                                        name="location"
-                                        value={editForm?.location ||""}
-                                        onChange={handleInputChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label className="form-label">Phone</label>
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        value={editForm?.phone ||""}
-                                        onChange={handleInputChange}
-                                        className="form-input"
-                                    />
-                                </div>
-                            </div>
-                            {/*
-                            <div className="form-group">
-                                <label className="form-label">Website</label>
+                {/* Details Section */}
+                {isEditing ? (
+                    <div className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-xl space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Username</label>
                                 <input
-                                    type="url"
-                                    name="website"
-                                    value={editForm?.website ||""}
+                                    type="text"
+                                    name="username"
+                                    value={editForm?.username || ""}
                                     onChange={handleInputChange}
-                                    className="form-input"
-                            </div>/>*/}
-                            <div className="form-group">
-                                <label className="form-label">Description</label>
-                                <textarea
-                                    name="description"
-                                    value={editForm?.description ||""}
-                                    onChange={handleInputChange}
-                                    className="form-textarea"
-                                    rows={4}
+                                    className="bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 transition-all outline-none"
                                 />
                             </div>
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Email</label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={editForm?.email || ""}
+                                    onChange={handleInputChange}
+                                    className="bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Job Title</label>
+                                <input
+                                    type="text"
+                                    name="jobTitle"
+                                    value={editForm?.jobTitle || ""}
+                                    onChange={handleInputChange}
+                                    className="bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 transition-all outline-none"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Company</label>
+                                <input
+                                    type="text"
+                                    name="company"
+                                    value={editForm?.company || ""}
+                                    onChange={handleInputChange}
+                                    className="bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Location</label>
+                                <input
+                                    type="text"
+                                    name="location"
+                                    value={editForm?.location || ""}
+                                    onChange={handleInputChange}
+                                    className="bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 transition-all outline-none"
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1.5">
+                                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Phone</label>
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    value={editForm?.phone || ""}
+                                    onChange={handleInputChange}
+                                    className="bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Description</label>
+                            <textarea
+                                name="description"
+                                value={editForm?.description || ""}
+                                onChange={handleInputChange}
+                                className="bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 transition-all outline-none min-h-[100px] resize-y"
+                                rows={4}
+                            />
+                        </div>
 
-                            <div className="form-group">
-                                <label className="form-label">Skills</label>
-                                <div className="skills-edit">
-                                    <div className="skills-list">
-                                        {editForm?.skills?.map((skill, index) => (
-                                            <span key = {index} className="skill-tag editable">
-                                                {skill}
-                                                <button type="button" onClick={() => handleRemoveSkill(skill)} className="remove-skill">
-                                                    <X size={14}/>
-                                                </button>
-                                            </span>
-                                        ))}
-                                    </div>
-                                <div className="add-skill">
+                        <div className="flex flex-col gap-1.5">
+                            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Skills</label>
+                            <div className="border border-slate-800 rounded-xl p-4 bg-slate-950/30 space-y-3">
+                                <div className="flex flex-wrap gap-2">
+                                    {editForm?.skills?.map((skill, index) => (
+                                        <span key={index} className="flex items-center gap-1.5 text-xs bg-slate-900 border border-slate-800 text-slate-300 rounded-xl px-3 py-1.5">
+                                            <span>{skill}</span>
+                                            <button type="button" onClick={() => handleRemoveSkill(skill)} className="hover:text-red-400 text-slate-500 transition-colors">
+                                                <X size={12} />
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                                <div className="flex gap-2">
                                     <input 
                                         type="text"
                                         value={newSkill}
-                                        onChange={(e)=> setNewSkill(e.target.value)}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
-                                        placeholder="Add a skill"
-                                        className="skill-input"
+                                        onChange={(e) => setNewSkill(e.target.value)}
+                                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddSkill())}
+                                        placeholder="Add a new skill..."
+                                        className="flex-1 bg-slate-950/50 border border-slate-850 focus:border-indigo-500 rounded-xl px-4 py-2 text-xs text-slate-200 transition-all outline-none"
                                     />
-                                    <button type="button" onClick={handleAddSkill} className="add-skill-btn">
-                                        <Plus size={16}/>
+                                    <button type="button" onClick={handleAddSkill} className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-3 py-2 flex items-center justify-center transition-all">
+                                        <Plus size={16} />
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="password-section">
-                            <button onClick={()=>  setShowPasswordChange(!showPasswordChange)} className="password-toggle-btn"><Lock/>{showPasswordChange? 'Cancel Password Change' : 'Change Password'}</button>
+                        <div className="pt-4 border-t border-slate-850/60">
+                            <button onClick={() => setShowPasswordChange(!showPasswordChange)} className="flex items-center gap-2 text-xs font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 px-4 py-2.5 rounded-xl transition-all">
+                                <Lock size={14} />
+                                <span>{showPasswordChange ? 'Cancel Password Change' : 'Change Password'}</span>
+                            </button>
                             {showPasswordChange && (
-                                <div className="password-change-form">
-                                    <div  className="form group">
-                                        <label className="form-label">Current Password</label>
-                                        <div  className="password-input-container">
+                                <div className="mt-4 p-4 border border-slate-800 bg-slate-950/30 rounded-2xl space-y-4 max-w-md">
+                                    <div className="flex flex-col gap-1.5">
+                                        <label className="text-xs font-semibold text-slate-400">Current Password</label>
+                                        <div className="relative flex items-center">
                                             <input
                                                 type={showCurrentPassword ? "text" : "password"}
                                                 name="currentPassword"
                                                 value={passwordForm.currentPassword}
                                                 onChange={handlePasswordChange}
-                                                className="form-input"
+                                                className="w-full bg-slate-950/50 border border-slate-800 rounded-xl pl-4 pr-11 py-2 text-xs text-slate-200 outline-none focus:border-indigo-500"
                                             />
-                                            <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)}  className="password-toggle">{showCurrentPassword ? <EyeOff/>:<Eye/>}
+                                            <button type="button" onClick={() => setShowCurrentPassword(!showCurrentPassword)} className="absolute right-3 text-slate-500 hover:text-slate-300">
+                                                {showCurrentPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div className="form-group">
-                                        <label className="form-label">New Password</label>
-                                        <div className="password-input-container">
+                                    <div className="flex flex-col gap-1.5">
+                                        <label className="text-xs font-semibold text-slate-400">New Password</label>
+                                        <div className="relative flex items-center">
                                             <input
                                                 type={showNewPassword ? "text" : "password"}
                                                 name="newPassword"
                                                 value={passwordForm.newPassword}
                                                 onChange={handlePasswordChange}
-                                                className="form-input"
+                                                className="w-full bg-slate-950/50 border border-slate-800 rounded-xl pl-4 pr-11 py-2 text-xs text-slate-200 outline-none focus:border-indigo-500"
                                             />
-                                            <button type="button" onClick={() => setShowNewPassword(!showNewPassword)}  className="password-toggle">{showNewPassword ? <EyeOff/>:<Eye/>}
+                                            <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-3 text-slate-500 hover:text-slate-300">
+                                                {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div className="form-group">
-                                        <label className="form-label">Confirm New Password</label>
-                                        <div className="password-input-container">
+                                    <div className="flex flex-col gap-1.5">
+                                        <label className="text-xs font-semibold text-slate-400">Confirm New Password</label>
+                                        <div className="relative flex items-center">
                                             <input
                                                 type={showConfirmPassword ? "text" : "password"}
                                                 name="confirmPassword"
                                                 value={passwordForm.confirmPassword}
                                                 onChange={handlePasswordChange}
-                                                className="form-input"
+                                                className="w-full bg-slate-950/50 border border-slate-800 rounded-xl pl-4 pr-11 py-2 text-xs text-slate-200 outline-none focus:border-indigo-500"
                                             />
-                                            <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)}  className="password-toggle">{showConfirmPassword ? <EyeOff/>:<Eye/>}
+                                            <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 text-slate-500 hover:text-slate-300">
+                                                {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                                             </button>
                                         </div>
                                     </div>
@@ -397,82 +401,87 @@ export default function Profile() {
                             )}
                         </div>
                     </div>
-                ):(
-                    <div className="profile-display">
-                        <h1 className="profile-name">{user.username}</h1>
-                        <p className="profile-title">{user.jobTitle} at {user.company}</p>
+                ) : (
+                    <div className="space-y-6">
+                        <div className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-xl">
+                            <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-1">{user.username}</h1>
+                            <p className="text-sm text-slate-400 mb-4 font-medium">{user.jobTitle} at {user.company || 'Independent'}</p>
 
-                        <div className="profile-meta">
-                            <div className="meta-item">
-                                <MapPin size={16}/>
-                                <span>{user.location}</span>
+                            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 mb-6 border-b border-slate-850/80 pb-6">
+                                <div className="flex items-center gap-2">
+                                    <MapPin size={14} className="text-slate-600" />
+                                    <span>{user.location}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Mail size={14} className="text-slate-600" />
+                                    <span>{user.email}</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Phone size={14} className="text-slate-600" />
+                                    <span>{user.phone || 'No phone provided'}</span>
+                                </div>
                             </div>
-                            <div className="meta-item">
-                                <Mail size={16}/>
-                                <span>{user.email}</span>
+                                
+                            <div className="space-y-3 mb-6 border-b border-slate-850/80 pb-6">
+                                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">About</h3>
+                                <p className="text-sm text-slate-400 leading-relaxed">{user.description}</p>
                             </div>
-                            <div className="meta-item">
-                                <Phone size={16}/>
-                                <span>{user.phone}</span>
+
+                            <div className="space-y-3">
+                                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Skills</h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {user.skills && user.skills.length > 0 ? (
+                                        user.skills.map((skill, index) => (
+                                            <span key={index} className="text-xs bg-slate-950/60 border border-slate-850/80 text-slate-300 rounded-xl px-3 py-1.5 font-medium">{skill}</span>
+                                        ))
+                                    ) : (
+                                        <span className="text-xs text-slate-500">No skills listed yet.</span>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                            
-                        <div className="profile-description">
-                            <h3>About</h3>
-                            <p>{user.description}</p>
                         </div>
 
-                        <div className="skills-section">
-                            <h3>Skills</h3>
-                            <div className="skills-list">
-                                {user.skills && user.skills.length > 0? (
-                                     user.skills.map((skill, index) => <span key={index} className="skill-tag">{skill}</span>)
-                                ) : (
-                                    <span>No Skills Added</span>
-                                )}
+                        {!isEditing && (
+                            <div className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-xl">
+                                <h3 className="flex items-center gap-2.5 text-xs font-bold text-slate-300 uppercase tracking-wider mb-6 pb-2 border-b border-slate-850/60">
+                                    <Briefcase size={16} className="text-indigo-400" />
+                                    <span>Experience</span>
+                                </h3>
+                                <div className="space-y-6">
+                                    {user.experience?.map(exp => (
+                                        <div key={exp.id} className="border-l-2 border-slate-800 pl-6 relative space-y-1">
+                                            <div className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-indigo-500/50 border border-indigo-400" />
+                                            <h4 className="text-sm font-bold text-slate-200">{exp.title}</h4>
+                                            <p className="text-xs text-indigo-400 font-semibold">{exp.company}</p>
+                                            <p className="text-[10px] text-slate-500">{exp.duration}</p>
+                                            <p className="text-xs text-slate-400 leading-relaxed mt-1.5">{exp.description}</p>
+                                        </div>
+                                    )) || <p className="text-xs text-slate-500">No experience added yet.</p>}
+                                </div>
                             </div>
-                        </div>
+                        )}
+                        
+                        {!isEditing && (
+                            <div className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-xl">
+                                <h3 className="flex items-center gap-2.5 text-xs font-bold text-slate-300 uppercase tracking-wider mb-6 pb-2 border-b border-slate-850/60">
+                                    <Award size={16} className="text-indigo-400" />
+                                    <span>Education</span>
+                                </h3>
+                                <div className="space-y-6">
+                                    {user.education?.map(edu => (
+                                        <div key={edu.id} className="border-l-2 border-slate-800 pl-6 relative space-y-1">
+                                            <div className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-indigo-500/50 border border-indigo-400" />
+                                            <h4 className="text-sm font-bold text-slate-200">{edu.degree}</h4>
+                                            <p className="text-xs text-indigo-400 font-semibold">{edu.institution}</p>
+                                            <p className="text-[10px] text-slate-500">{edu.year}</p>
+                                        </div>
+                                    )) || <p className="text-xs text-slate-500">No education records.</p>}
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
         </div>
-        
-        <div className="">
-        {!isEditing && (
-            <div className="section">
-                <h3 className="section-title">
-                    <Briefcase size={20}/>Experience
-                </h3>
-                <div className="experience-list">
-                    {user.experience?.map(exp=>(
-                        <div key={exp.id} className="experience-item">
-                            <h4>{exp.title}</h4>
-                            <p className="company">{exp.company}</p>
-                            <p className="duration">{exp.duration}</p>
-                            <p className="description">{exp.description}</p>
-                        </div>
-                    )) || <p>No Experience added yet</p>}
-                </div>
-            </div>
-        )}
-        
-        {!isEditing && (
-            <div className="section">
-                <h3 className="section-title">
-                    <Award size={20}/>Education
-                </h3>
-                <div className="education-list">
-                    {user.education?.map(edu=>(
-                        <div key={edu.id} className="education-item">
-                            <h4>{edu.degree}</h4>
-                            <p className="school">{edu.institution}</p>
-                            <p className="year">{edu.year}</p>
-                        </div>
-                    )) || <p>No Education Records</p>}
-                </div>
-            </div>
-        )}
-    </div>
-    </div>
-  )
+    );
 }

@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.0",
     "axios": "^1.11.0",
+    "bootstrap": "^5.3.8",
     "framer-motion": "^12.40.0",
     "lucide-react": "^0.536.0",
     "multer": "^2.0.2",

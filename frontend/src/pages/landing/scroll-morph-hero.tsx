@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { motion, useTransform, useSpring, useMotionValue } from "framer-motion";
-import "./scroll-morph-hero.css";
 
 // --- Types ---
 export type AnimationPhase = "scatter" | "line" | "circle" | "bottom-strip";
@@ -47,35 +46,35 @@ function FlipCard({
                 perspective: "1000px",
                 zIndex: index,
             }}
-            className="flip-card-wrapper"
+            className="cursor-pointer"
         >
             <motion.div
-                className="flip-card-inner"
+                className="relative h-full w-full"
                 style={{ transformStyle: "preserve-3d" }}
                 transition={{ duration: 0.6, type: "spring", stiffness: 260, damping: 20 }}
                 whileHover={{ rotateY: 180 }}
             >
                 {/* Front Face */}
                 <div
-                    className="flip-card-front"
+                    className="absolute inset-0 overflow-hidden rounded-xl border border-white/10 bg-slate-800 shadow-xl shadow-black/50"
                     style={{ backfaceVisibility: "hidden" }}
                 >
                     <img
                         src={src}
                         alt={`hero-${index}`}
-                        className="flip-card-image"
+                        className="h-full w-full object-cover"
                     />
-                    <div className="flip-card-overlay" />
+                    <div className="absolute inset-0 bg-black/20 transition-colors duration-300 hover:bg-transparent" />
                 </div>
 
                 {/* Back Face */}
                 <div
-                    className="flip-card-back"
+                    className="absolute inset-0 overflow-hidden rounded-xl border-2 border-indigo-500/50 bg-[#090b14] flex flex-col items-center justify-center p-2 shadow-lg shadow-indigo-500/20"
                     style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                 >
-                    <div className="flip-card-back-content">
-                        <p className="flip-card-back-tag">Proxima</p>
-                        <p className="flip-card-back-title">Connect</p>
+                    <div className="text-center">
+                        <p className="text-[7px] font-extrabold text-indigo-400 uppercase tracking-widest mb-0.5">Proxima</p>
+                        <p className="text-[10px] font-semibold text-slate-200">Connect</p>
                     </div>
                 </div>
             </motion.div>
@@ -257,16 +256,16 @@ export default function ScrollMorphHero() {
     const contentY = useTransform(smoothMorph, [0.8, 1], [20, 0]);
 
     return (
-        <div ref={containerRef} className="scroll-hero-container">
-            <div className="scroll-hero-perspective">
+        <div ref={containerRef} className="relative w-full h-full bg-transparent overflow-hidden select-none">
+            <div className="flex h-full w-full flex-col items-center justify-center" style={{ perspective: "1000px" }}>
 
                 {/* Intro Text (Fades out) */}
-                <div className="scroll-hero-intro-text">
+                <div className="absolute z-10 flex flex-col items-center justify-center text-center pointer-events-none w-[90%] max-w-3xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                     <motion.h1
                         initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
                         animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2, y: 0, filter: "blur(0px)" } : { opacity: 0, filter: "blur(10px)" }}
                         transition={{ duration: 1 }}
-                        className="scroll-hero-heading"
+                        className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-0 leading-tight drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
                     >
                         The Future of Professional Networks.
                     </motion.h1>
@@ -274,7 +273,7 @@ export default function ScrollMorphHero() {
                         initial={{ opacity: 0 }}
                         animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 0.5 - morphValue } : { opacity: 0 }}
                         transition={{ duration: 1, delay: 0.2 }}
-                        className="scroll-hero-prompt"
+                        className="mt-6 text-xs font-bold tracking-[0.35em] text-indigo-500 uppercase animate-pulse"
                     >
                         SCROLL TO EXPLORE
                     </motion.p>
@@ -283,19 +282,19 @@ export default function ScrollMorphHero() {
                 {/* Arc Active Content (Fades in) */}
                 <motion.div
                     style={{ opacity: contentOpacity, y: contentY }}
-                    className="scroll-hero-active-content"
+                    className="absolute top-[15%] z-10 flex flex-col items-center justify-center text-center pointer-events-none px-6 w-full max-w-2xl"
                 >
-                    <h2 className="scroll-hero-active-title">
+                    <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3 bg-gradient-to-r from-white via-indigo-200 to-purple-400 bg-clip-text text-transparent drop-shadow-md">
                         Discover Proxima
                     </h2>
-                    <p className="scroll-hero-active-desc">
+                    <p className="text-slate-400 text-sm md:text-base leading-relaxed max-w-lg">
                         A stunning environment connecting professionals, creators, and developers worldwide. <br />
                         Scroll to rotate and explore members of our growing ecosystem.
                     </p>
                 </motion.div>
 
                 {/* Cards Container */}
-                <div className="scroll-hero-cards-container">
+                <div className="relative flex items-center justify-center w-full h-full">
                     {IMAGES.slice(0, TOTAL_IMAGES).map((src, i) => {
                         let target = { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 };
 
