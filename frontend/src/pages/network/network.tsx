@@ -11,9 +11,11 @@ export default function Network (){
     const [searchTerm, setSearchTerm] = useState('');
     const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
     const [locationFilter, setLocationFilter] = useState("");
+    const [industryFilter, setIndustryFilter] = useState("");
+    const [experienceFilter, setExperienceFilter] = useState("");
     const currentUser = JSON.parse(localStorage.getItem('currentUser')!);
 
-    const fetchUsers = async (search: String, location: string) => {
+    const fetchUsers = async (search: string, location: string, industry: string, experience: string) => {
         try{
             const token = localStorage.getItem('token');
             const res = await axios.get('http://localhost:3000/api/users/list',{
@@ -22,21 +24,25 @@ export default function Network (){
                 },
                 params: {
                     search: search,
-                    location: location
+                    location: location,
+                    industry: industry,
+                    experience: experience
                 }
             });
             setUsers(res.data.users);
         }catch (error){
-            console.error("Failed to fetch  users:", error);
+            console.error("Failed to fetch users:", error);
         }
     };
 
     useEffect(() => {
-        fetchUsers(searchTerm, locationFilter);
-    }, [searchTerm, locationFilter]);
+        fetchUsers(searchTerm, locationFilter, industryFilter, experienceFilter);
+    }, [searchTerm, locationFilter, industryFilter, experienceFilter]);
 
     const clearFilter = () => {
         setLocationFilter("");
+        setIndustryFilter("");
+        setExperienceFilter("");
     }
     
     const onBack = () =>{
@@ -92,13 +98,13 @@ export default function Network (){
                                 </div>
                                 <div className="filter-group">
                                     <label className="filter-label">
-                                        <Building size={16}/>Industry
+                                        <Building size={16}/>Industry / Company
                                     </label>
                                     <input 
                                         type="text"
-                                        placeholder="City, State"
-                                        value={locationFilter}
-                                        onChange={(e)=> setLocationFilter(e.target.value)}
+                                        placeholder="e.g. Technology, Finance"
+                                        value={industryFilter}
+                                        onChange={(e)=> setIndustryFilter(e.target.value)}
                                         className="filter-input"
                                     />
                                 </div>
@@ -108,9 +114,9 @@ export default function Network (){
                                     </label>
                                     <input 
                                         type="text"
-                                        placeholder="City, State"
-                                        value={locationFilter}
-                                        onChange={(e)=> setLocationFilter(e.target.value)}
+                                        placeholder="e.g. Developer, Manager"
+                                        value={experienceFilter}
+                                        onChange={(e)=> setExperienceFilter(e.target.value)}
                                         className="filter-input"
                                     />
                                 </div>

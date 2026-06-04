@@ -89,13 +89,6 @@ export default function Login() {
         setIsLoading(false);
         } 
     )
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      console.log('Login data:', formData);
-      // Handle successful login here
-    }, 2000);
   };
 
   return (

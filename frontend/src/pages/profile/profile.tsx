@@ -95,6 +95,8 @@ export default function Profile() {
         if (editForm.phone) formData.append("phone", editForm.phone);
         if (editForm.description) formData.append("description", editForm.description);
         if (editForm.skills) formData.append("skills", JSON.stringify(editForm.skills)); // arrays must be stringified
+        if (editForm.experience) formData.append("experience", JSON.stringify(editForm.experience));
+        if (editForm.education) formData.append("education", JSON.stringify(editForm.education));
 
         // Append files only if they are File objects
         if (editForm.profileImage instanceof File) formData.append("profileImage", editForm.profileImage);

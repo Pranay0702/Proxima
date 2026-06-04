@@ -27,19 +27,53 @@ export const upload = multer({ storage, fileFilter });
 
 export async function getUserList(req, res) {
   try {
-    const {search = ''} = req.query;
-    let query = {};
+    const {search = '', location = '', industry = '', experience = ''} = req.query;
+    let andConditions = [];
 
-    if (search.trim() !==''){
-      const regex = new RegExp(search, 'i'); //case-insensitive regex
-      query.$or = [
-        {username: regex},
-        {email: regex},
-        {location: regex},
-        {jobTitle: regex},
-        {company: regex}
-      ];
+    if (search.trim() !== ''){
+      const regex = new RegExp(search, 'i');
+      andConditions.push({
+        $or: [
+          {username: regex},
+          {email: regex},
+          {location: regex},
+          {jobTitle: regex},
+          {company: regex}
+        ]
+      });
     }
+
+    if (location.trim() !== '') {
+      andConditions.push({ location: new RegExp(location, 'i') });
+    }
+
+    if (industry.trim() !== '') {
+      const indRegex = new RegExp(industry, 'i');
+      andConditions.push({
+        $or: [
+          {jobTitle: indRegex},
+          {company: indRegex}
+        ]
+      });
+    }
+
+    if (experience.trim() !== '') {
+      const expRegex = new RegExp(experience, 'i');
+      andConditions.push({
+        experience: {
+          $elemMatch: {
+            $or: [
+              {title: expRegex},
+              {company: expRegex},
+              {duration: expRegex},
+              {description: expRegex}
+            ]
+          }
+        }
+      });
+    }
+
+    const query = andConditions.length > 0 ? { $and: andConditions } : {};
 
     const users = await User.find(query, {password: 0, __v:0}); //excludes the password of users and __v
     return  res.status(200).json({users});
