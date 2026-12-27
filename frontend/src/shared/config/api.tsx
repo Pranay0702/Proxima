@@ -1,23 +1,63 @@
 import axios from 'axios';
+import type { AppNotification, ConnectionStatus, Post, User1 } from '../interfaces/register.interface';
 
-export const register = (data: {username: string, email: string, password: string, location: string, jobTitle: string, description: string;}) => {
-    return axios.post('http://localhost:3000/api/auth/register', data);
-}
-
-export const login = (data: {username:string, password:string }) => {
-    return axios.post('http://localhost:3000/api/auth/login', data);
-}
-
-export const getCurrentUser = () => {
-    return axios.get('http://localhost:3000/api/users/list', {
-        headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-    }); 
-}
-
-export const getUserprofile = () => axios.get('http://localhost:3000/api/users/profile', {
-    headers:{
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
 });
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+export const clearSession = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('currentUser');
+};
+
+// An expired session sends the user back to the login page.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      clearSession();
+      window.location.replace('/login');
+    }
+    return Promise.reject(error);
+  },
+);
+
+export const errorMessage = (error: unknown): string => {
+  if (axios.isAxiosError(error)) {
+    return error.response?.data?.message ?? 'Cannot reach the server. Is the backend running?';
+  }
+  return 'Something went wrong';
+};
+
+export const register = (data: { username: string; email: string; password: string; location: string; jobTitle: string; description: string }) =>
+  api.post('/auth/register', data);
+
+export const login = (data: { username: string; password: string; rememberMe: boolean }) =>
+  api.post('/auth/login', data);
+
+export const getUserprofile = () => api.get<{ user: User1 }>('/users/profile');
+
+export const updateProfile = (data: FormData) => api.put<{ user: User1 }>('/users/upprofile', data);
+
+export const getUsers = (
+  params: { search?: string; location?: string; industry?: string; experience?: string },
+  signal?: AbortSignal,
+) => api.get<{ users: User1[] }>('/users/list', { params, signal });
+
+export const getPosts = () => api.get<{ posts: Post[] }>('/posts');
+export const createPost = (content: string) => api.post<{ post: Post }>('/posts', { content });
+export const likePost = (id: string) => api.post<{ likes: number; likedByUser: boolean }>(`/posts/${id}/like`);
+export const commentPost = (id: string, message: string) => api.post<{ post: Post }>(`/posts/${id}/comment`, { message });
+
+export const connectUser = (id: string) => api.post<{ connectionStatus: ConnectionStatus }>(`/connections/${id}`);
+export const disconnectUser = (id: string) => api.delete<{ connectionStatus: ConnectionStatus }>(`/connections/${id}`);
+
+export const getNotifications = () => api.get<{ notifications: AppNotification[] }>('/notifications');
+export const markNotificationRead = (id: string) => api.put(`/notifications/${id}/read`);
+export const markAllNotificationsRead = () => api.put('/notifications/read');

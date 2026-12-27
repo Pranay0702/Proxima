@@ -1,41 +1,50 @@
 import profile1 from '../../imgs/profile1.jpg';
 import { useEffect, useState } from "react";
-import { User1 } from "../../shared/interfaces/register.interface";
-import axios from 'axios';
+import type { ConnectionStatus, User1 } from "../../shared/interfaces/register.interface";
+import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
+import { errorMessage, getUsers } from '../../shared/config/api';
+import ConnectButton from '../../shared/components/ConnectButton';
 import { ArrowLeft, Building, Filter, MapPin, Search, Calendar, GraduationCap, Briefcase } from 'lucide-react';
 import { useSearch } from '../../shared/context/SearchContext.tsx';
 
 export default function Network() {
     const [users, setUsers] = useState<User1[]>([]);
     const { searchTerm, setSearchTerm } = useSearch();
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
     const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
     const [locationFilter, setLocationFilter] = useState("");
     const [industryFilter, setIndustryFilter] = useState("");
     const [experienceFilter, setExperienceFilter] = useState("");
 
-    const fetchUsers = async (search: string, location: string, industry: string, experience: string) => {
-        try {
-            const token = localStorage.getItem('token');
-            const res = await axios.get('http://localhost:3000/api/users/list', {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-                params: {
-                    search: search,
-                    location: location,
-                    industry: industry,
-                    experience: experience
-                }
-            });
-            setUsers(res.data.users);
-        } catch (error) {
-            console.error("Failed to fetch users:", error);
-        }
-    };
-
+    // Waits for a pause in typing, and drops replies to searches that are out of date.
     useEffect(() => {
-        fetchUsers(searchTerm, locationFilter, industryFilter, experienceFilter);
+        const controller = new AbortController();
+        const timer = setTimeout(async () => {
+            try {
+                const res = await getUsers({
+                    search: searchTerm,
+                    location: locationFilter,
+                    industry: industryFilter,
+                    experience: experienceFilter,
+                }, controller.signal);
+                setUsers(res.data.users);
+            } catch (error) {
+                if (!controller.signal.aborted) toast.error(errorMessage(error), { toastId: "network" });
+            } finally {
+                if (!controller.signal.aborted) setLoading(false);
+            }
+        }, 250);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
     }, [searchTerm, locationFilter, industryFilter, experienceFilter]);
+
+    const handleConnectionChange = (userId: string, connectionStatus: ConnectionStatus) => {
+        setUsers(prev => prev.map(u => u._id === userId ? { ...u, connectionStatus } : u));
+    };
 
     const clearFilter = () => {
         setLocationFilter("");
@@ -44,7 +53,7 @@ export default function Network() {
     };
     
     const onBack = () => {
-        window.history.back();
+        navigate(-1);
     };
     
     return (
@@ -155,7 +164,7 @@ export default function Network() {
                                     </p>
                                     <p className="flex items-center gap-2">
                                         <MapPin size={14} className="text-slate-600 flex-shrink-0" />
-                                        <span className="truncate">{user.location}</span>
+                                        <span className="truncate">{user.location || 'Location not set'}</span>
                                     </p>
                                     <div className="flex items-center gap-2">
                                         <GraduationCap size={14} className="text-slate-600 flex-shrink-0" />
@@ -181,9 +190,7 @@ export default function Network() {
                                         <span className="text-[10px] text-slate-500 font-semibold px-1 py-1">+{user.skills.length - 3} more</span>
                                     )}
                                 </div>
-                                <button className="w-full text-xs font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 px-3 py-2 rounded-xl transition-all border border-indigo-500/20">
-                                    Connect
-                                </button>
+                                <ConnectButton user={user} onChange={handleConnectionChange} />
                             </div>
                         </div>
                     </div>
@@ -191,7 +198,7 @@ export default function Network() {
             </div>
             {users.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
-                    No professionals found matching your search.
+                    {loading ? 'Loading...' : 'No professionals found matching your search.'}
                 </div>
             )}
         </div>

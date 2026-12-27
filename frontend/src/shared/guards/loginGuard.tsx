@@ -9,7 +9,7 @@ const  LoginGuard = ({ children }: LoginGuardProps) => {
     const currentUser = localStorage.getItem('currentUser');
 
     if (token && currentUser) {
-        return <Navigate to="/" replace />;
+        return <Navigate to="/home" replace />;
     }else {
         return children;
     }

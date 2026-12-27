@@ -7,15 +7,16 @@ export interface User__ {
      password: string;
      confirmPassword: string;}
 
-export interface Notification {
-     id: string;           
+export interface AppNotification {
+     id: string;
      type: string;
      title: string;
      message: string;
      isRead: boolean;
-     avatar?: string;
-     timestamp?: string;
+     createdAt: string;
 }
+
+export type ConnectionStatus = 'none' | 'pending' | 'incoming' | 'connected';
 
 export interface Experience {
      id: string;
@@ -35,8 +36,7 @@ export interface Education {
 export interface User1 {
      _id: string;
      username: string;
-     email: string;
-     password?: string; 
+     email?: string;
      location?: string;
      jobTitle?: string;
      description?: string;
@@ -47,8 +47,8 @@ export interface User1 {
      phone?: string;
      website?: string;
      skills: string[];
-     profileViews?: number;
-     connections?: string[];
+     connectionCount?: number;
+     connectionStatus?: ConnectionStatus;
 
      experience: Experience[];
      education: Education[];
@@ -63,8 +63,7 @@ export interface Post {
      image?: string;
      likes: number;
      comments: number;
-     shares?: number;
-     timeAgo: string;
+     createdAt: string;
      author: {
           name: string;
           avatar?: string;

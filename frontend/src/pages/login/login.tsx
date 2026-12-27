@@ -7,14 +7,8 @@ import {
   User
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { login } from '../../shared/config/api';
-import { AxiosError, AxiosResponse } from 'axios';
+import { login, errorMessage } from '../../shared/config/api';
 import { toast } from 'react-toastify';
-
-interface FormData {
-  username: string;
-  password: string;
-}
 
 interface FormErrors {
   [key: string]: string;
@@ -73,21 +67,16 @@ export default function Login() {
     }
 
     setIsLoading(true);
-    login(formData).then((res: AxiosResponse) => {
-        console.log("login response:", res.data);
-        localStorage.setItem('token', res.data.token);
-        localStorage.setItem('currentUser', JSON.stringify(res.data.user));
-        console.log("User logged in successfully");
-        navigate('/home', {replace: true});
-    }).catch(
-        (error: AxiosError) => {
-        const message = error.response?.data as string?? 'Server error'
-        toast.error(message);
-        }
-    ).finally(() => {
-        setIsLoading(false);
-        } 
-    )
+    try {
+      const res = await login({ ...formData, rememberMe });
+      localStorage.setItem('token', res.data.token);
+      localStorage.setItem('currentUser', JSON.stringify(res.data.user));
+      navigate('/home', { replace: true });
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -103,7 +92,7 @@ export default function Login() {
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Username */}
           <div>
-            <label htmlFor="username" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Username</label>
+            <label htmlFor="username" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Username or email</label>
             <div className="relative flex items-center">
               <User className="absolute left-3.5 h-4 w-4 text-slate-500" />
               <input
@@ -115,7 +104,7 @@ export default function Login() {
                 className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none ${
                   errors.username ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
                 }`}
-                placeholder="Enter your username"
+                placeholder="Enter your username or email"
               />
             </div>
             {errors.username && (
@@ -158,7 +147,7 @@ export default function Login() {
             )}
           </div>
 
-          {/* Remember Me & Forgot Password */}
+          {/* Remember Me */}
           <div className="flex items-center justify-between text-sm py-1">
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
@@ -169,8 +158,6 @@ export default function Login() {
               />
               <span className="text-slate-400 text-xs">Remember me</span>
             </label>
-
-            <Link to="/forgot" className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors no-underline">Forgot password?</Link>
           </div>
 
           {/* Submit Button */}
