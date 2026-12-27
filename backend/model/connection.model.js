@@ -8,6 +8,13 @@ const connectionSchema = new mongoose.Schema({
   status: { type: String, enum: ['pending', 'accepted'], default: 'pending' },
 }, { timestamps: true });
 
+// The connection as seen by one of its two members.
+export function statusFor(connection, userId) {
+  if (!connection) return 'none';
+  if (connection.status === 'accepted') return 'connected';
+  return String(connection.from) === String(userId) ? 'pending' : 'incoming';
+}
+
 export const pairKey = (a, b) => [String(a), String(b)].sort().join(':');
 
 export default mongoose.model('Connection', connectionSchema);

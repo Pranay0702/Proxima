@@ -1,14 +1,15 @@
 import profile1 from '../../imgs/profile1.jpg';
 import type { ConnectionStatus, Post, User1 } from '../../shared/interfaces/register.interface';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Plus, Users, BookOpen, ThumbsUp, MessageSquare } from 'lucide-react';
+import { Plus, Users, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useSearch } from '../../shared/context/SearchContext.tsx';
 import { useLayout } from '../../shared/layouts/AuthLayout';
-import { commentPost, createPost, errorMessage, getPosts, getUsers, likePost } from '../../shared/config/api';
-import { timeAgo } from '../../shared/utils/timeAgo';
+import { createPost, errorMessage, getPosts, getUsers } from '../../shared/config/api';
 import ConnectButton from '../../shared/components/ConnectButton';
+import MemberLink from '../../shared/components/MemberLink';
+import PostCard from '../../shared/components/PostCard';
 
 export default function Home() {
   const { searchTerm } = useSearch();
@@ -18,8 +19,6 @@ export default function Home() {
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [newPostContent, setNewPostContent] = useState('');
   const [posting, setPosting] = useState(false);
-  const [commentingOn, setCommentingOn] = useState<string | null>(null);
-  const [commentText, setCommentText] = useState('');
   const postInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -49,8 +48,8 @@ export default function Home() {
     };
   }, [searchTerm]);
 
-  const updatePost = (id: string, changes: Partial<Post>) => {
-    setPosts(prev => prev.map(post => (post.id === id ? { ...post, ...changes } : post)));
+  const updatePost = (updated: Post) => {
+    setPosts(prev => prev.map(post => (post.id === updated.id ? updated : post)));
   };
 
   const handleCreatePost = async (e: FormEvent) => {
@@ -65,33 +64,6 @@ export default function Home() {
       toast.error(errorMessage(error));
     } finally {
       setPosting(false);
-    }
-  };
-
-  const handleLike = async (postId: string) => {
-    try {
-      const res = await likePost(postId);
-      updatePost(postId, res.data);
-    } catch (error) {
-      toast.error(errorMessage(error));
-    }
-  };
-
-  const toggleComment = (postId: string) => {
-    setCommentText('');
-    setCommentingOn(prev => (prev === postId ? null : postId));
-  };
-
-  const handleComment = async (e: FormEvent, postId: string) => {
-    e.preventDefault();
-    if (!commentText.trim()) return;
-    try {
-      const res = await commentPost(postId, commentText);
-      updatePost(postId, res.data.post);
-      setCommentText('');
-      setCommentingOn(null);
-    } catch (error) {
-      toast.error(errorMessage(error));
     }
   };
 
@@ -169,57 +141,7 @@ export default function Home() {
             </p>
           )}
           {posts.map(post => (
-            <article key={post.id} className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-6 shadow-xl">
-              <div className="flex items-center gap-4 mb-4">
-                <img src={post.author.avatar || profile1} alt={post.author.name} className="w-11 h-11 rounded-full object-cover border border-slate-700" />
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-bold text-slate-200 text-sm">{post.author.name}</h4>
-                  <p className="text-xs text-slate-400 truncate">{[post.author.title, post.author.company].filter(Boolean).join(' at ')}</p>
-                  <span className="text-[10px] text-slate-500 block mt-0.5">{timeAgo(post.createdAt)}</span>
-                </div>
-              </div>
-              <div className="text-sm text-slate-300 leading-relaxed mb-4">
-                <p className="whitespace-pre-wrap break-words">{post.content}</p>
-                {post.image && (
-                  <img src={post.image} alt="post content" className="w-full rounded-xl mt-3 object-cover max-h-96" />
-                )}
-              </div>
-              <div className="flex justify-between text-xs text-slate-500 border-b border-slate-850/80 pb-3 mb-3">
-                <span>{post.likes} {post.likes === 1 ? 'like' : 'likes'}</span>
-                <span>{post.comments} {post.comments === 1 ? 'comment' : 'comments'}</span>
-              </div>
-              <div className="flex items-center gap-6 text-xs font-semibold">
-                <button className={`flex items-center gap-2 hover:text-indigo-400 transition-colors ${post.likedByUser ? 'text-indigo-400' : 'text-slate-400'}`}
-                  onClick={() => handleLike(post.id)}>
-                  <ThumbsUp className="h-4 w-4" />
-                  {post.likedByUser ? 'Unlike' : 'Like'}
-                </button>
-                <button className="flex items-center gap-2 text-slate-400 hover:text-indigo-400 transition-colors" onClick={() => toggleComment(post.id)}>
-                  <MessageSquare className="h-4 w-4" />
-                  Comment
-                </button>
-              </div>
-              {commentingOn === post.id && (
-                <form onSubmit={(e) => handleComment(e, post.id)} className="flex gap-2 mt-4">
-                  <input
-                    autoFocus
-                    type="text"
-                    value={commentText}
-                    onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Write a comment..."
-                    className="flex-1 min-w-0 bg-slate-950/50 border border-slate-800 focus:border-indigo-500 rounded-xl px-4 py-2 text-xs text-slate-200 placeholder-slate-500 transition-all outline-none"
-                  />
-                  <button type="submit" disabled={!commentText.trim()} className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-4 py-2 font-medium text-xs transition-all disabled:opacity-50">Send</button>
-                </form>
-              )}
-              {post.comments > 0 && <div className="space-y-2 mt-4 border-t border-slate-850/60 pt-4">
-                {post.commentsList?.map(c => (
-                  <div key={c.id} className="text-xs bg-slate-950/40 border border-slate-850/50 rounded-xl p-3 text-slate-300 leading-relaxed">
-                    <strong className="text-indigo-400">{c.authorName}</strong>: {c.message}
-                  </div>
-                ))}
-              </div>}
-            </article>
+            <PostCard key={post.id} post={post} onChange={updatePost} />
           ))}
         </div>
       </main>
@@ -236,7 +158,7 @@ export default function Home() {
                 <div className="flex items-center gap-3">
                   <img src={user.profileImage || profile1} alt={user.username} className="w-10 h-10 rounded-full object-cover border border-slate-700" />
                   <div className="min-w-0">
-                    <h5 className="text-sm font-bold text-slate-200 truncate">{user.username}</h5>
+                    <h5 className="text-sm font-bold text-slate-200 truncate"><MemberLink id={user._id}>{user.username}</MemberLink></h5>
                     <p className="text-xs text-slate-400 truncate">{user.jobTitle}</p>
                     <p className="text-[10px] text-slate-500 truncate">{user.location}</p>
                   </div>

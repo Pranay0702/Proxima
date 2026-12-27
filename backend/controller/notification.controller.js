@@ -15,6 +15,7 @@ export async function getNotifications(req, res) {
   res.json({
     notifications: notifications.map((n) => ({
       id: n._id,
+      actorId: n.actor?._id ?? null,
       type: n.type,
       title: TEXT[n.type][0],
       message: `${n.actor?.username ?? 'Someone'} ${TEXT[n.type][1]}`,

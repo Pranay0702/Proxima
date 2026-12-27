@@ -9,6 +9,7 @@ export interface User__ {
 
 export interface AppNotification {
      id: string;
+     actorId: string | null;
      type: string;
      title: string;
      message: string;
@@ -65,6 +66,7 @@ export interface Post {
      comments: number;
      createdAt: string;
      author: {
+          id: string | null;
           name: string;
           avatar?: string;
           title?: string;
@@ -76,6 +78,7 @@ export interface Post {
 
 export interface Comment {
      id: string;
+     authorId: string | null;
      authorName: string;
      message: string;
 }

@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage, getUsers } from '../../shared/config/api';
 import ConnectButton from '../../shared/components/ConnectButton';
+import MemberLink from '../../shared/components/MemberLink';
 import { ArrowLeft, Building, Filter, MapPin, Search, Calendar, GraduationCap, Briefcase } from 'lucide-react';
 import { useSearch } from '../../shared/context/SearchContext.tsx';
 
@@ -154,7 +155,7 @@ export default function Network() {
 
                         <div className="p-6 pt-3 flex-1 flex flex-col justify-between">
                             <div>
-                                <h3 className="text-lg font-bold text-white mb-0.5">{user.username}</h3>
+                                <h3 className="text-lg font-bold text-white mb-0.5"><MemberLink id={user._id}>{user.username}</MemberLink></h3>
                                 <p className="text-xs text-slate-400 mb-2 font-medium">{user.jobTitle}</p>
                                 
                                 <div className="space-y-1.5 text-xs text-slate-500 my-4">
