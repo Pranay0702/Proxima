@@ -2,85 +2,60 @@
 
 @theme {
   --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  /* In-between shades used by the pages; Tailwind has no 805 or 850. */
-  --color-slate-805: #1c2739;
+  --color-canvas: #070913;
+  /* In-between shade used by the pages; Tailwind has no 850. */
   --color-slate-850: #172033;
 }
 
-@layer base {
-  button:not(:disabled) {
-    cursor: pointer;
-  }
+/*
+ * Light mode swaps the slate scale around: slate-950 is always the deepest surface and
+ * slate-50 always the strongest text. Pages therefore never need "dark:" variants.
+ * For text that must stay white (on an indigo button), use text-white.
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-canvas: #f1f3f7;
+  --color-slate-950: #f8fafc;
+  --color-slate-900: #ffffff;
+  --color-slate-850: #e6eaf0;
+  --color-slate-800: #dde3eb;
+  --color-slate-700: #c3ccd8;
+  --color-slate-600: #7b8798;
+  --color-slate-500: #5b677a;
+  --color-slate-400: #475569;
+  --color-slate-300: #334155;
+  --color-slate-200: #1e293b;
+  --color-slate-100: #0f172a;
+  --color-slate-50: #0b1220;
+  --color-indigo-400: #4f46e5;
+  --color-indigo-300: #4338ca;
+  --color-red-400: #dc2626;
+  --color-yellow-400: #a16207;
+  --color-emerald-400: #047857;
 }
 
 :root {
-  --bg-dark-radial: radial-gradient(circle at 50% 50%, #0d111d 0%, #06080e 100%);
-  --bg-glass: rgba(15, 23, 42, 0.45);
-  --bg-glass-hover: rgba(30, 41, 59, 0.65);
-  --border-glass: rgba(255, 255, 255, 0.08);
-  --border-glass-glow: rgba(99, 102, 241, 0.35);
-  
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  
-  --accent-color: #6366f1;
-  --accent-glow: rgba(99, 102, 241, 0.5);
-  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-  --accent-gradient-hover: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  
-  --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  --shadow-card: 0 4px 20px 0 rgba(0, 0, 0, 0.25);
-  --font-outfit: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  
-  --glass-blur: blur(16px);
-  --radius-card: 16px;
-  --radius-input: 10px;
+  color-scheme: dark;
 }
 
-body {
-  margin: 0;
-  font-family: var(--font-outfit) !important;
-  background: var(--bg-dark-radial) !important;
-  background-attachment: fixed !important;
-  color: var(--text-primary) !important;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
+@layer base {
+  body {
+    min-height: 100vh;
+    background: var(--color-canvas);
+    color: var(--color-slate-100);
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* Custom premium scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 
-::-webkit-scrollbar-track {
-  background: rgba(6, 8, 14, 0.5);
-}
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.25);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.55);
-}
-
-/* Utility custom glassmorphic styling mapping to tailwind custom classes */
-.glass-panel {
-  background: var(--bg-glass);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border-glass);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.glass-panel-hover:hover {
-  background: var(--bg-glass-hover);
-  border-color: var(--border-glass-glow);
-  box-shadow: 0 0 15px var(--border-glass-glow);
+  ::placeholder {
+    color: var(--color-slate-500);
+  }
 }

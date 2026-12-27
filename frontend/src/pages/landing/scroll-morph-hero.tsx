@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import profile1 from "../../imgs/profile1.jpg";
 import type { LandingData } from "../../shared/interfaces/register.interface";
-import { motion, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { Link } from "react-router-dom";
+import { MotionConfig, motion, useTransform, useSpring, useMotionValue } from "framer-motion";
 
 // --- Types ---
 export type AnimationPhase = "scatter" | "line" | "circle" | "bottom-strip";
@@ -56,7 +57,7 @@ function FlipCard({
             >
                 {/* Front Face */}
                 <div
-                    className="absolute inset-0 overflow-hidden rounded-xl border border-white/10 bg-slate-800 shadow-xl shadow-black/50"
+                    className="absolute inset-0 overflow-hidden rounded-xl border border-white/10 bg-slate-800 shadow-lg shadow-black/20"
                     style={{ backfaceVisibility: "hidden" }}
                 >
                     <img
@@ -69,7 +70,7 @@ function FlipCard({
 
                 {/* Back Face */}
                 <div
-                    className="absolute inset-0 overflow-hidden rounded-xl border-2 border-indigo-500/50 bg-[#090b14] flex flex-col items-center justify-center p-2 shadow-lg shadow-indigo-500/20"
+                    className="absolute inset-0 overflow-hidden rounded-xl border-2 border-indigo-500/50 bg-slate-900 flex flex-col items-center justify-center p-2 shadow-lg shadow-indigo-500/20"
                     style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                 >
                     <div className="text-center">
@@ -83,7 +84,7 @@ function FlipCard({
 }
 
 // --- Main Hero Component ---
-const MAX_SCROLL = 3000; // Virtual scroll range
+const MAX_SCROLL = 900; // How far the wheel drives the animation before the page itself scrolls
 
 // Helper for linear interpolation
 const lerp = (start: number, end: number, t: number) => start * (1 - t) + end * t;
@@ -126,10 +127,12 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
 
     useEffect(() => {
         const container = containerRef.current;
-        if (!container) return;
+        if (!container || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         const handleWheel = (e: WheelEvent) => {
-            // Prevent default to stop browser overscroll/bounce
+            // Give the wheel back to the page once the animation has finished in that direction.
+            const finished = e.deltaY > 0 ? scrollRef.current >= MAX_SCROLL : scrollRef.current <= 0;
+            if (finished || window.scrollY > 0) return;
             e.preventDefault();
 
             const newScroll = Math.min(Math.max(scrollRef.current + e.deltaY, 0), MAX_SCROLL);
@@ -165,12 +168,11 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
     }, [virtualScroll]);
 
     // 1. Morph Progress: 0 (Circle) -> 1 (Bottom Arc)
-    // Happens between scroll 0 and 600
-    const morphProgress = useTransform(virtualScroll, [0, 600], [0, 1]);
+    const morphProgress = useTransform(virtualScroll, [0, 400], [0, 1]);
     const smoothMorph = useSpring(morphProgress, { stiffness: 40, damping: 20 });
 
     // 2. Scroll Rotation (Shuffling): Starts after morph
-    const scrollRotate = useTransform(virtualScroll, [600, 3000], [0, 360]);
+    const scrollRotate = useTransform(virtualScroll, [400, MAX_SCROLL], [0, 360]);
     const smoothScrollRotate = useSpring(scrollRotate, { stiffness: 40, damping: 20 });
 
     // --- Mouse Parallax ---
@@ -233,7 +235,7 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
     const contentY = useTransform(smoothMorph, [0.8, 1], [20, 0]);
 
     return (
-        <div ref={containerRef} className="relative w-full h-full bg-transparent overflow-hidden select-none">
+        <div ref={containerRef} className="relative w-full h-full bg-transparent overflow-hidden select-none"><MotionConfig reducedMotion="user">
             <div className="flex h-full w-full flex-col items-center justify-center" style={{ perspective: "1000px" }}>
 
                 {/* Intro Text (Fades out) */}
@@ -242,18 +244,18 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
                         initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
                         animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2, y: 0, filter: "blur(0px)" } : { opacity: 0, filter: "blur(10px)" }}
                         transition={{ duration: 1 }}
-                        className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-0 leading-tight drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+                        className="text-2xl md:text-4xl font-semibold tracking-tight text-slate-50 leading-tight max-w-[13rem] md:max-w-[21rem]"
                     >
-                        The Future of Professional Networks.
+                        Meet the people you will work with next.
                     </motion.h1>
                     <motion.p
                         initial={{ opacity: 0 }}
-                        animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 0.5 - morphValue } : { opacity: 0 }}
+                        animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2 } : { opacity: 0 }}
                         transition={{ duration: 1, delay: 0.2 }}
-                        className="mt-6 text-xs font-bold tracking-[0.35em] text-indigo-500 uppercase"
+                        className="mt-4 text-sm text-slate-400"
                     >
                         {/* Pulses on its own element, or it would cancel the fade above. */}
-                        <span className="animate-pulse">SCROLL TO EXPLORE</span>
+                        <span className="animate-pulse">Scroll to explore</span>
                     </motion.p>
                 </div>
 
@@ -262,8 +264,8 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
                     style={{ opacity: contentOpacity, y: contentY }}
                     className="absolute top-[15%] z-30 flex flex-col items-center justify-center text-center pointer-events-none px-6 w-full max-w-2xl"
                 >
-                    <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3 bg-gradient-to-r from-white via-indigo-200 to-purple-400 bg-clip-text text-transparent drop-shadow-md">
-                        Discover Proxima
+                    <h2 className="text-3xl md:text-5xl font-semibold text-slate-50 tracking-tight text-balance mb-3">
+                        Everyone here is one hello away
                     </h2>
                     <p className="text-slate-400 text-sm md:text-base leading-relaxed max-w-lg">
                         {data && (
@@ -272,8 +274,9 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
                                 <br />
                             </>
                         )}
-                        Scroll to rotate and meet the newest members.
+                        Keep scrolling to meet the newest members.
                     </p>
+                    <Link to="/about" className={`mt-5 px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 border border-slate-700 hover:border-slate-500 bg-canvas transition-colors ${morphValue > 0.8 ? "pointer-events-auto" : "invisible"}`}>Learn more</Link>
                 </motion.div>
 
                 {/* Cards Container */}
@@ -293,7 +296,7 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
                             const minDimension = Math.min(containerSize.width, containerSize.height);
 
                             // Calculate Circle Position
-                            const circleRadius = Math.min(minDimension * 0.35, 300);
+                            const circleRadius = isMobile ? minDimension * 0.46 : Math.min(minDimension * 0.36, 320);
                             const circleAngle = (i / total) * 360;
                             const circleRad = (circleAngle * Math.PI) / 180;
                             const circlePos = {
@@ -314,7 +317,7 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
                             const step = spreadAngle / Math.max(total - 1, 1);
 
                             const scrollProgress = Math.min(Math.max(rotateValue / 360, 0), 1);
-                            const maxRotation = spreadAngle * 0.75;
+                            const maxRotation = spreadAngle * 0.35;
                             const boundedRotation = -scrollProgress * maxRotation;
 
                             const currentArcAngle = startAngle + (i * step) + boundedRotation;
@@ -348,6 +351,6 @@ export default function ScrollMorphHero({ data }: { data: LandingData | null }) 
                     })}
                 </div>
             </div>
-        </div>
+        </MotionConfig></div>
     );
 }

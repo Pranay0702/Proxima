@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login, errorMessage, saveSession } from '../../shared/config/api';
+import Logo from '../../shared/components/Logo';
 import { toast } from 'react-toastify';
 import DemoButton from '../../shared/components/DemoButton';
 
@@ -80,11 +81,12 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070913] flex items-center justify-center p-4 font-sans">
-      <div className="w-full max-w-md bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-2xl shadow-black/50">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4 font-sans">
+      <div className="w-full max-w-md bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-xl">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-white mb-2">Welcome Back</h1>
+          <Link to="/" className="inline-block mb-6 text-slate-50"><Logo className="h-9" /></Link>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-50 mb-2">Welcome Back</h1>
           <p className="text-sm text-slate-400">Sign in to your account to continue</p>
         </div>
 
@@ -161,7 +163,7 @@ export default function Login() {
           </div>
 
           {/* Submit Button */}
-          <button type="submit" disabled={isLoading} className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-3 font-semibold text-sm transition-all shadow-md shadow-indigo-600/25 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+          <button type="submit" disabled={isLoading} className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-3 font-semibold text-sm transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
             {isLoading ? (
               <>
                 <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>

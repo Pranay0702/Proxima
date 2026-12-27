@@ -56,7 +56,9 @@ export interface LandingData {
      memberCount: number;
      postCount: number;
      connectionCount: number;
+     jobCount: number;
      demoAvailable: boolean;
+     jobs: Pick<Job, 'id' | 'title' | 'company' | 'location' | 'type' | 'workplace' | 'createdAt'>[];
      members: { id: string; name: string; title: string | null; avatar: string | null }[];
 }
 
