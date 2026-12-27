@@ -6,7 +6,8 @@ export async function getPosts(req, res) {
   try {
     const posts = await Post.find()
       .sort({ createdAt: -1 })
-      .populate('author', 'username profileImage jobTitle company');
+      .populate('author', 'username profileImage jobTitle company')
+      .populate('comments.author', 'username');
     
     const formattedPosts = posts.map(post => ({
       id: post._id,
@@ -14,12 +15,17 @@ export async function getPosts(req, res) {
       image: post.image || null,
       likes: post.likes,
       comments: post.comments.length,
+      commentsList: post.comments.map(c => ({
+        id: c._id,
+        authorName: c.author ? c.author.username : 'Anonymous',
+        message: c.message
+      })),
       timeAgo: `${Math.floor((Date.now() - post.createdAt)/60000)} min`,
       author: {
-        name: post.author.username,
-        avatar: post.author.profileImage,
-        title: post.author.jobTitle,
-        company: post.author.company
+        name: post.author ? post.author.username : 'Deleted User',
+        avatar: post.author ? post.author.profileImage : null,
+        title: post.author ? post.author.jobTitle : null,
+        company: post.author ? post.author.company : null
       }
     }));
 
@@ -53,6 +59,7 @@ export async function createPost(req, res) {
       image: post.image || null,
       likes: post.likes,
       comments: post.comments.length,
+      commentsList: [],
       shares: 0,
       timeAgo: 'just now',
       author: {

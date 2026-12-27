@@ -9,7 +9,11 @@ export const login = (data: {username:string, password:string }) => {
 }
 
 export const getCurrentUser = () => {
-    return axios.get('http://localhost:3000/api/users/list'); 
+    return axios.get('http://localhost:3000/api/users/list', {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+    }); 
 }
 
 export const getUserprofile = () => axios.get('http://localhost:3000/api/users/profile', {

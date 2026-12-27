@@ -1,6 +1,7 @@
 import User from '../model/user.model.js';
 import multer from "multer";
 import path from "path";
+import bcrypt from 'bcryptjs';
 
 // Storage configuration
 const storage = multer.diskStorage({
@@ -26,19 +27,53 @@ export const upload = multer({ storage, fileFilter });
 
 export async function getUserList(req, res) {
   try {
-    const {search = ''} = req.query;
-    let query = {};
+    const {search = '', location = '', industry = '', experience = ''} = req.query;
+    let andConditions = [];
 
-    if (search.trim() !==''){
-      const regex = new RegExp(search, 'i'); //case-insensitive regex
-      query.$or = [
-        {username: regex},
-        {email: regex},
-        {location: regex},
-        {jobTitle: regex},
-        {company: regex}
-      ];
+    if (search.trim() !== ''){
+      const regex = new RegExp(search, 'i');
+      andConditions.push({
+        $or: [
+          {username: regex},
+          {email: regex},
+          {location: regex},
+          {jobTitle: regex},
+          {company: regex}
+        ]
+      });
     }
+
+    if (location.trim() !== '') {
+      andConditions.push({ location: new RegExp(location, 'i') });
+    }
+
+    if (industry.trim() !== '') {
+      const indRegex = new RegExp(industry, 'i');
+      andConditions.push({
+        $or: [
+          {jobTitle: indRegex},
+          {company: indRegex}
+        ]
+      });
+    }
+
+    if (experience.trim() !== '') {
+      const expRegex = new RegExp(experience, 'i');
+      andConditions.push({
+        experience: {
+          $elemMatch: {
+            $or: [
+              {title: expRegex},
+              {company: expRegex},
+              {duration: expRegex},
+              {description: expRegex}
+            ]
+          }
+        }
+      });
+    }
+
+    const query = andConditions.length > 0 ? { $and: andConditions } : {};
 
     const users = await User.find(query, {password: 0, __v:0}); //excludes the password of users and __v
     return  res.status(200).json({users});
@@ -67,7 +102,7 @@ export async function getUserID(req, res){
 export async function updateUser (req,res){
   try{
     const userId = req.user.id;
-    const {username, email, location, jobTitle, company,phone,description,skills,password} = req.body;
+    const {username, email, location, jobTitle, company,phone,description,skills,experience,education,password} = req.body;
     const updates = {};
     if (username) updates.username = username;
     if (email) updates.email = email;
@@ -77,7 +112,11 @@ export async function updateUser (req,res){
     if (phone) updates.phone = phone;
     if (description) updates.description = description;
     if (skills) updates.skills = JSON.parse(skills);
-    if (password) updates.password = password;
+    if (experience) updates.experience = JSON.parse(experience);
+    if (education) updates.education = JSON.parse(education);
+    if (password) {
+      updates.password = await bcrypt.hash(password, 10);
+    }
 
     if (req.files?.profileImage) {
       updates.profileImage = req.files.profileImage[0].path;

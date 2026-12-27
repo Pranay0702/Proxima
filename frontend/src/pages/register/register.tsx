@@ -12,7 +12,6 @@ import {
   AlertCircle 
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import './Register.css';
 import { User__ } from '../../shared/interfaces/register.interface';
 import { toast } from 'react-toastify';
 import { AxiosError, AxiosResponse } from 'axios';
@@ -113,231 +112,226 @@ export default function Register() {
       setIsLoading(false);
       }
     )
-
-    {/*// Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      console.log('Registration data:', formData);
-      // Handle successful registration here
-    }, 2000);*/}
-    
   };
 
   const getPasswordStrength = (password: string): { strength: string; className: string } => {
     if (password.length === 0) return { strength: '', className: '' };
-    if (password.length < 6) return { strength: 'Weak', className: 'weak' };
-    if (password.length < 10) return { strength: 'Medium', className: 'medium' };
-    return { strength: 'Strong', className: 'strong' };
+    if (password.length < 6) return { strength: 'Weak', className: 'text-red-400' };
+    if (password.length < 10) return { strength: 'Medium', className: 'text-yellow-400' };
+    return { strength: 'Strong', className: 'text-emerald-400' };
   };
 
   const passwordStrength = getPasswordStrength(formData.password);
 
   return (
-    <div className="register-container">
-      <div className="register-card">
+    <div className="min-h-screen bg-[#070913] flex items-center justify-center p-4 font-sans py-12">
+      <div className="w-full max-w-2xl bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-2xl shadow-black/50">
         {/* Header */}
-        <div className="register-header">
-          <h1 className="register-title">Create Account</h1>
-          <p className="register-subtitle">Join our community and get started today</p>
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold tracking-tight text-white mb-2">Create Account</h1>
+          <p className="text-sm text-slate-400">Join our community and get started today</p>
         </div>
 
         {/* Form */}
-        <form className="register-form" onSubmit={handleSubmit}>
+        <form className="space-y-5" onSubmit={handleSubmit}>
 
           {/* Username */}
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
-            <div className='input-wrapper'>
-              <div className="input-container">
-                <User className="input-icon" />
-                <input
-                  type="text"
-                  id="username"
-                  name="username"
-                  value={formData.username}
-                  onChange={handleInputChange}
-                  className={`form-input ${errors.username ? 'error' : ''}`}
-                  placeholder="Enter your username"
-                />
-              </div>
-              {errors.username && (
-                <div className="error-message">
-                  <AlertCircle className="error-icon" />
-                  {errors.username}
-                </div>
-              )}
+          <div>
+            <label htmlFor="username" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Username</label>
+            <div className='relative flex items-center'>
+              <User className="absolute left-3.5 h-4 w-4 text-slate-500" />
+              <input
+                type="text"
+                id="username"
+                name="username"
+                value={formData.username}
+                onChange={handleInputChange}
+                className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none ${
+                  errors.username ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
+                }`}
+                placeholder="Enter your username"
+              />
             </div>
+            {errors.username && (
+              <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {errors.username}
+              </div>
+            )}
           </div>
         
-
           {/* Email */}
-          <div className="form-group">
-            <label htmlFor="email">Email Address</label>
-            <div className="input-wrapper">
-              <div className="input-container">
-                <Mail className="input-icon" />
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className={`form-input ${errors.email ? 'error' : ''}`}
-                  placeholder="Enter your email address"
-                />
-              </div>
-              {errors.email && (
-                <div className="error-message">
-                  <AlertCircle className="error-icon" />
-                  {errors.email}
-                </div>
-              )}
+          <div>
+            <label htmlFor="email" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Email Address</label>
+            <div className="relative flex items-center">
+              <Mail className="absolute left-3.5 h-4 w-4 text-slate-500" />
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none ${
+                  errors.email ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
+                }`}
+                placeholder="Enter your email address"
+              />
             </div>
+            {errors.email && (
+              <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {errors.email}
+              </div>
+            )}
           </div>
 
           {/* Location and Job Title Row */}
-          <div className="form-row">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Location */}
-            <div className="form-group">
-              <label htmlFor="location">Location</label>
-              <div className='input-wrapper'>
-                <div className="input-container">
-                  <MapPin className="input-icon" />
-                  <input
-                    type="text"
-                    id="location"
-                    name="location"
-                    value={formData.location}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.location ? 'error' : ''}`}
-                    placeholder="City, Country"
-                  />
-                </div>
-                {errors.location && (
-                  <div className="error-message">
-                    <AlertCircle className="error-icon" />
-                    {errors.location}
-                  </div>
-                )}
+            <div>
+              <label htmlFor="location" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Location</label>
+              <div className="relative flex items-center">
+                <MapPin className="absolute left-3.5 h-4 w-4 text-slate-500" />
+                <input
+                  type="text"
+                  id="location"
+                  name="location"
+                  value={formData.location}
+                  onChange={handleInputChange}
+                  className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none ${
+                    errors.location ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
+                  }`}
+                  placeholder="City, Country"
+                />
               </div>
+              {errors.location && (
+                <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  {errors.location}
+                </div>
+              )}
             </div>
 
             {/* Job Title */}
-            <div className="form-group">
-              <label htmlFor="jobTitle">Job Title</label>
-              <div className='input-wrapper'>
-                <div className="input-container">
-                  <Briefcase className="input-icon" />
-                  <input
-                    type="text"
-                    id="jobTitle"
-                    name="jobTitle"
-                    value={formData.jobTitle}
-                    onChange={handleInputChange}
-                    className={`form-input ${errors.jobTitle ? 'error' : ''}`}
-                    placeholder="Your current role"
-                  />
-                </div>
-                {errors.jobTitle && (
-                  <div className="error-message">
-                    <AlertCircle className="error-icon" />
-                    {errors.jobTitle}
-                  </div>
-                )}
+            <div>
+              <label htmlFor="jobTitle" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Job Title</label>
+              <div className="relative flex items-center">
+                <Briefcase className="absolute left-3.5 h-4 w-4 text-slate-500" />
+                <input
+                  type="text"
+                  id="jobTitle"
+                  name="jobTitle"
+                  value={formData.jobTitle}
+                  onChange={handleInputChange}
+                  className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none ${
+                    errors.jobTitle ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
+                  }`}
+                  placeholder="Your current role"
+                />
               </div>
+              {errors.jobTitle && (
+                <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  {errors.jobTitle}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Description */}
-          <div className="form-group">
-            <label htmlFor="description">Description</label>
-            <div className='input-wrapper'>
-              <div className="input-container">
-                <FileText className="textarea-icon" />
-                <textarea
-                  id="description"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  className={`form-textarea ${errors.description ? 'error' : ''}`}
-                  placeholder="Tell us about yourself and your professional background..."
-                />
-              </div>
-              {errors.description && (
-                <div className="error-message">
-                  <AlertCircle className="error-icon" />
-                  {errors.description}
-                </div>
-              )}
+          <div>
+            <label htmlFor="description" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Description</label>
+            <div className="relative">
+              <FileText className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-500" />
+              <textarea
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleInputChange}
+                className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none min-h-[100px] ${
+                  errors.description ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
+                }`}
+                placeholder="Tell us about yourself and your professional background..."
+              />
             </div>
+            {errors.description && (
+              <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {errors.description}
+              </div>
+            )}
           </div>
 
           {/* Password Fields Row */}
-          <div className="form-row">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Password */}
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
-              <div className="input-container">
-                <Lock className="input-icon" />
+            <div>
+              <label htmlFor="password" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Password</label>
+              <div className="relative flex items-center">
+                <Lock className="absolute left-3.5 h-4 w-4 text-slate-500" />
                 <input
                   type={showPassword ? "text" : "password"}
                   id="password"
                   name="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  className={`form-input ${errors.password ? 'error' : ''}`}
+                  className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-11 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none ${
+                    errors.password ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
+                  }`}
                   placeholder="Create a password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="password-toggle"
+                  className="absolute right-3.5 text-slate-500 hover:text-slate-300 transition-colors"
                 >
-                  {showPassword ? <EyeOff /> : <Eye />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {formData.password && (
-                <div className={`password-strength ${passwordStrength.className}`}>
+                <div className={`text-xs mt-1.5 font-medium ${passwordStrength.className}`}>
                   Password strength: {passwordStrength.strength}
                 </div>
               )}
               {errors.password && (
-                <div className="error-message">
-                  <AlertCircle className="error-icon" />
+                <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
+                  <AlertCircle className="h-3.5 w-3.5" />
                   {errors.password}
                 </div>
               )}
             </div>
 
             {/* Confirm Password */}
-            <div className="form-group">
-              <label htmlFor="confirmPassword">Confirm Password</label>
-              <div className="input-container">
-                <Lock className="input-icon" />
+            <div>
+              <label htmlFor="confirmPassword" className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Confirm Password</label>
+              <div className="relative flex items-center">
+                <Lock className="absolute left-3.5 h-4 w-4 text-slate-500" />
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   id="confirmPassword"
                   name="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
-                  className={`form-input ${errors.confirmPassword ? 'error' : ''}`}
+                  className={`w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl pl-11 pr-11 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none ${
+                    errors.confirmPassword ? 'border-red-500/70 focus:ring-red-500/30 focus:border-red-500/70' : ''
+                  }`}
                   placeholder="Confirm your password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="password-toggle"
+                  className="absolute right-3.5 text-slate-500 hover:text-slate-300 transition-colors"
                 >
-                  {showConfirmPassword ? <EyeOff /> : <Eye />}
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {formData.confirmPassword && formData.password === formData.confirmPassword && (
-                <div className="success-message">
-                  <CheckCircle className="success-icon" />Passwords match</div>
+                <div className="flex items-center gap-1.5 text-xs text-emerald-400 mt-2">
+                  <CheckCircle className="h-3.5 w-3.5" />Passwords match</div>
               )}
               {errors.confirmPassword && (
-                <div className="error-message">
-                  <AlertCircle className="error-icon" />
+                <div className="flex items-center gap-1.5 text-xs text-red-400 mt-2">
+                  <AlertCircle className="h-3.5 w-3.5" />
                   {errors.confirmPassword}
                 </div>
               )}
@@ -348,21 +342,21 @@ export default function Register() {
           <button
             type="submit"
             disabled={isLoading}
-            className="submit-button"
+            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-3 font-semibold text-sm transition-all shadow-md shadow-indigo-600/25 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed mt-6"
           >
             {isLoading ? (
-              <div className="loading-content">
-                <div className="loading-spinner"></div>
+              <>
+                <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
                 Creating Account...
-              </div>
+              </>
             ) : (
               'Create Account'
             )}
           </button>
 
           {/* Sign In Link */}
-          <p className="signin-link">
-            Already have an account? <Link to="/"> Sign in here!</Link>
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Already have an account? <Link to="/" className="text-indigo-400 hover:text-indigo-300 transition-colors font-medium no-underline"> Sign in here!</Link>
           </p>
         </form>
       </div>
