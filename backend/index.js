@@ -1,28 +1,27 @@
-// index.js
 import app from './app.js';
 import mongoose from 'mongoose';
 
+const PORT = process.env.PORT || process.env.port || 3000;
 
-const PORT = 3000
-
-app.get('/', (req, res) => {
-    res.send('Welcome to the backend server!');
-});
-
-app.listen(PORT, () => {
-    console.log(`🚀 Server running at http://localhost:${PORT}`);
-});
-
-const clientOptions = { serverApi: { version: '1', strict: true, deprecationErrors: true } };
-async function run() {
-    try {
-    await mongoose.connect(process.env.MONGO_URI, clientOptions);
-    await mongoose.connection.db.admin().command({ ping: 1 });
-    console.log("✅ Connected to MongoDB");
-    } catch (error) {
-        console.error("❌ MongoDB connection error:", error);
-        process.exit(1);
-    }
+for (const name of ['MONGO_URI', 'JWT_SECRET']) {
+  if (!process.env[name]) {
+    console.error(`❌ ${name} is not set. Copy .env.example to .env and fill it in.`);
+    process.exit(1);
+  }
 }
 
-run();
+try {
+  await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000 });
+  console.log('✅ Connected to MongoDB');
+} catch (error) {
+  console.error('❌ MongoDB connection error:', error.message);
+  process.exit(1);
+}
+
+const server = app.listen(PORT, (error) => {
+  if (error) {
+    console.error(`❌ Could not start on port ${PORT}:`, error.message);
+    process.exit(1);
+  }
+  console.log(`🚀 Server running at http://localhost:${server.address().port}`);
+});
