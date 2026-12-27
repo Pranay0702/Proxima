@@ -1,15 +1,68 @@
-# Proxima
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo-light.svg" alt="Proxima" width="260">
+  </picture>
+</p>
 
-A LinkedIn-style professional network: posts, likes, comments, connections, notifications and member search.
+<p align="center">
+  A professional network built with the MERN stack: share posts, build connections, chat in real time and find jobs.
+</p>
 
-- `backend/`: Express 5, MongoDB (Mongoose), JWT login
-- `frontend/`: React 19, Vite, Tailwind CSS 4
+<p align="center">
+  <a href="#start-the-project">Start the project</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/api.md">API</a> ·
+  <a href="docs/deployment.md">Put it online</a>
+</p>
+
+![The home feed in dark mode](docs/images/home-dark.png)
+
+## What it does
+
+- **Posts:** text and photos, edit, delete, like and comment, with more posts loading as you scroll
+- **Connections:** send, accept, ignore and withdraw requests
+- **Live chat:** messages arrive instantly, with typing, seen and online status
+- **Live notifications:** likes, comments, requests and job applications appear without a refresh
+- **Jobs board:** search and filter jobs, apply with a note, post jobs and review applicants
+- **Profiles:** photo, cover, skills, experience and education, visible to other members
+- **Light and dark mode**, and a layout that works on phones
+- **Demo mode:** one click signs a visitor in to a ready-made account
+
+| Chat | Jobs in light mode |
+| --- | --- |
+| ![A conversation with typing and seen status](docs/images/chat-dark.png) | ![The jobs board](docs/images/jobs-light.png) |
+
+## Built with
+
+| Part | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router |
+| Backend | Node.js, Express 5, Socket.IO |
+| Database | MongoDB with Mongoose |
+| Login | JSON Web Tokens, passwords hashed with bcrypt |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    User([Browser]) --> React[React app]
+    React -- "HTTP: load and save data" --> API[Express API]
+    React <-- "WebSocket: messages, notifications" --> Socket[Socket.IO]
+    API -- "tells it what changed" --> Socket
+    API --> DB[(MongoDB)]
+    Socket -- "checks who is connected" --> DB
+    API --> Files[Uploaded photos]
+```
+
+Every change goes through the API, which checks it and saves it. Socket.IO then tells the people it concerns.
+The [architecture guide](docs/architecture.md) covers the data model, login and live chat, with a diagram for each.
 
 ## Start the project
 
-You need Node.js 20.19 or newer, and two terminals.
+You need [Node.js](https://nodejs.org) 20.19 or newer. You do not need to install MongoDB.
 
-### 1. Backend
+**1. Backend**
 
 ```bash
 cd backend
@@ -18,12 +71,10 @@ cp -n .env.example .env   # first time only, then set JWT_SECRET
 npm run dev:local
 ```
 
-`dev:local` starts its own MongoDB and keeps the data in `backend/.data`. The first run downloads MongoDB.
+This starts its own database and keeps the data in `backend/.data`. The first run downloads MongoDB.
 Restart it after changing backend code.
 
-To use your own MongoDB instead, such as Atlas, set `MONGO_URI` in `backend/.env` and run `npm run dev`.
-
-### 2. Frontend
+**2. Frontend**, in a second terminal
 
 ```bash
 cd frontend
@@ -31,20 +82,19 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and create an account.
-
-### 3. Demo data (optional)
-
-With the backend running, open a third terminal:
+**3. Demo data**, in a third terminal (optional)
 
 ```bash
 cd backend
 npm run seed:local
 ```
 
-This adds sample members, posts and connections to the database, and a **Try demo** button appears on the site.
-Run it again at any time to reset the demo. Accounts people registered are not changed.
-If you use your own MongoDB, run `npm run seed` instead.
+Open http://localhost:5173. Create an account, or press **Try demo** if you added the demo data.
+Running the seed command again resets the demo. Accounts people registered are not changed.
+
+### Use your own MongoDB
+
+Set `MONGO_URI` in `backend/.env`, then use `npm run dev` instead of `dev:local`, and `npm run seed` instead of `seed:local`.
 
 ## Settings
 
@@ -54,18 +104,25 @@ If you use your own MongoDB, run `npm run seed` instead.
 | `backend/.env` | `MONGO_URI` | Database address (required for `npm run dev`) |
 | `backend/.env` | `PORT` | Backend port, default 3000 |
 | `backend/.env` | `CLIENT_URL` | Frontend address allowed to call the backend |
-| `backend/.env` | `SERVER_URL` | Public backend address, used in image links |
-| `backend/.env` | `CLOUDINARY_URL` | Stores uploaded photos on Cloudinary instead of `backend/uploads` |
+| `backend/.env` | `SERVER_URL` | Public backend address, used in links to uploaded photos |
+| `backend/.env` | `CLOUDINARY_URL` | Stores photos on Cloudinary instead of `backend/uploads` |
 | `frontend/.env` | `VITE_API_URL` | API address, default `http://localhost:3000/api` |
 
-## Put it online
+## Project layout
 
-1. **MongoDB Atlas:** create a free cluster and a database user, allow access from anywhere (`0.0.0.0/0`), and copy the connection string. Add `/proxima` before the `?` so the data has its own database.
-2. **Cloudinary:** create an account and copy the `CLOUDINARY_URL` value (API Keys page).
-3. **Render:** choose New > Blueprint and pick this repository. `render.yaml` sets everything up and asks for `MONGO_URI`, `CLOUDINARY_URL` and `CLIENT_URL`.
-4. **Vercel:** import this repository with Root Directory `frontend`, and set `VITE_API_URL` to the Render address followed by `/api`.
-5. Set `CLIENT_URL` on Render to the Vercel address.
-6. **Demo data:** put the Atlas address in `MONGO_URI` in your own `backend/.env` and run `npm run seed` in `backend`.
+```
+backend/
+  controller/   what each request does
+  model/        what is stored in MongoDB
+  routes/       which address leads to which controller
+  middleware/   login check and photo uploads
+  realtime.js   live connections (Socket.IO)
+  scripts/      local database and demo data
+frontend/src/
+  pages/        one folder per page
+  shared/       components, API calls, live events and layout
+docs/           guides, diagrams and images
+```
 
 ## Checks
 
