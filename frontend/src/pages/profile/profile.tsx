@@ -1,18 +1,49 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import profile1 from '../../imgs/profile1.jpg';
 import cover1 from '../../imgs/cover1.png';
-import { getUserprofile } from "../../shared/config/api";
-import { User1, Experience, Education } from "../../shared/interfaces/register.interface";
-import { ArrowLeft, Camera, Edit3, Plus, Save, X, Lock, EyeOff, Eye, MapPin, Mail, Phone, Calendar, Briefcase, Award } from 'lucide-react';
+import { errorMessage, updateProfile } from "../../shared/config/api";
+import { useLayout } from "../../shared/layouts/AuthLayout";
+import type { User1 } from "../../shared/interfaces/register.interface";
+import { ArrowLeft, Camera, Edit3, Plus, Save, X, Lock, EyeOff, Eye, MapPin, Mail, Phone, Briefcase, Award } from 'lucide-react';
 
 interface EditUser extends Omit<User1, "profileImage" | "coverImage"> {
     profileImage?: string | File;
     coverImage?: string | File;
 }
 
+const inputClass = "w-full bg-slate-950/50 border border-slate-800 hover:border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 transition-all outline-none";
+
+const EXPERIENCE_FIELDS = [
+    ["title", "Title"],
+    ["company", "Company"],
+    ["duration", "Duration, e.g. 2022 - 2024"],
+    ["description", "Description (optional)"],
+] as const;
+
+const EDUCATION_FIELDS = [
+    ["degree", "Degree"],
+    ["institution", "Institution"],
+    ["year", "Year"],
+] as const;
+
+// Returns a URL for a picked file, released again when the file changes.
+function useFilePreview(image: string | File | undefined) {
+    const [preview, setPreview] = useState<string>();
+    useEffect(() => {
+        if (!(image instanceof File)) return setPreview(undefined);
+        const url = URL.createObjectURL(image);
+        setPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [image]);
+    return image instanceof File ? preview : image;
+}
+
 export default function Profile() {
-    const [user, setUser] = useState<User1 | null>(null);
-    const [loading, setLoading] = useState(true);
+    const { profile: user, setProfile: setUser } = useLayout();
+    const navigate = useNavigate();
+    const [saving, setSaving] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [editForm, setEditForm] = useState<EditUser | null>(null);
     const [newSkill, setNewSkill] = useState("");
@@ -26,24 +57,15 @@ export default function Profile() {
         confirmPassword: "",
     });
     const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+    const shown = isEditing ? editForm : user;
+    const avatarSrc = useFilePreview(shown?.profileImage) || profile1;
+    const coverSrc = useFilePreview(shown?.coverImage) || cover1;
 
-    useEffect(() => {
-        const fetchProfile = async () => {
-            try {
-                const res = await getUserprofile();
-                setUser(res.data.user); // backend returns { user }
-                setEditForm(res.data.user); // initialization for user edit 
-            } catch (err) {
-                console.error("Error fetching profile:", err);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchProfile();
-    }, []);
+    const onBack = () => navigate(-1);
 
-    const onBack = () => {
-        window.history.back();
+    const startEditing = () => {
+        setEditForm(user);
+        setIsEditing(true);
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -68,7 +90,7 @@ export default function Profile() {
 
     const handleCancel = () => {
         setIsEditing(false);
-        setEditForm(user); // resets the changes made
+        setNewSkill("");
         setShowPasswordChange(false);
         setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
     };
@@ -76,67 +98,81 @@ export default function Profile() {
     const handleSave = async () => {
         if (!editForm) return;
 
-        // Password check
-        if (showPasswordChange && passwordForm.newPassword !== passwordForm.confirmPassword) {
-            alert("Passwords do not match!");
+        const incomplete = editForm.experience.some(x => !x.title.trim() || !x.company.trim() || !x.duration.trim())
+            || editForm.education.some(x => !x.degree.trim() || !x.institution.trim() || !x.year.trim());
+        if (incomplete) {
+            toast.error("Fill in or remove the unfinished experience and education entries");
             return;
         }
-
-        try {
-            const formData = new FormData();
-
-            // Append all editable fields
-            if (editForm.username) formData.append("username", editForm.username);
-            if (editForm.email) formData.append("email", editForm.email);
-            if (editForm.location) formData.append("location", editForm.location);
-            if (editForm.jobTitle) formData.append("jobTitle", editForm.jobTitle);
-            if (editForm.company) formData.append("company", editForm.company);
-            if (editForm.phone) formData.append("phone", editForm.phone);
-            if (editForm.description) formData.append("description", editForm.description);
-            if (editForm.skills) formData.append("skills", JSON.stringify(editForm.skills)); // arrays must be stringified
-            if (editForm.experience) formData.append("experience", JSON.stringify(editForm.experience));
-            if (editForm.education) formData.append("education", JSON.stringify(editForm.education));
-
-            // Append files only if they are File objects
-            if (editForm.profileImage instanceof File) formData.append("profileImage", editForm.profileImage);
-            if (editForm.coverImage instanceof File) formData.append("coverImage", editForm.coverImage);
-
-            // Append new password if changing
-            if (showPasswordChange && passwordForm.newPassword) {
-                formData.append("password", passwordForm.newPassword);
-            }
-
-            const res = await fetch("http://localhost:3000/api/users/upprofile", {
-                method: "PUT",
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
-                },
-                body: formData,
-            });
-
-            if (!res.ok) throw new Error("Failed to update profile");
-
-            const data = await res.json();
-            setUser(data.user);
-            setIsEditing(false);
-            setShowPasswordChange(false);
-            setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
-        } catch (err) {
-            console.error("Failed to update profile", err);
+        if (showPasswordChange) {
+            if (!passwordForm.currentPassword) return void toast.error("Enter your current password");
+            if (passwordForm.newPassword.length < 6) return void toast.error("New password must be at least 6 characters");
+            if (passwordForm.newPassword !== passwordForm.confirmPassword) return void toast.error("Passwords do not match");
         }
+
+        const formData = new FormData();
+        for (const field of ["username", "email", "location", "jobTitle", "company", "phone", "description"] as const) {
+            formData.append(field, editForm[field] ?? "");
+        }
+        for (const field of ["skills", "experience", "education"] as const) {
+            formData.append(field, JSON.stringify(editForm[field]));
+        }
+        if (editForm.profileImage instanceof File) formData.append("profileImage", editForm.profileImage);
+        if (editForm.coverImage instanceof File) formData.append("coverImage", editForm.coverImage);
+        if (showPasswordChange) {
+            formData.append("currentPassword", passwordForm.currentPassword);
+            formData.append("password", passwordForm.newPassword);
+        }
+
+        setSaving(true);
+        try {
+            const res = await updateProfile(formData);
+            setUser({ ...res.data.user, connectionCount: user?.connectionCount });
+            handleCancel();
+            toast.success("Profile updated");
+        } catch (err) {
+            toast.error(errorMessage(err));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const updateEntry = (list: "experience" | "education", id: string, field: string, value: string) => {
+        setEditForm(prev => prev ? {
+            ...prev,
+            [list]: prev[list].map(entry => entry.id === id ? { ...entry, [field]: value } : entry),
+        } : prev);
+    };
+
+    const removeEntry = (list: "experience" | "education", id: string) => {
+        setEditForm(prev => prev ? { ...prev, [list]: prev[list].filter(entry => entry.id !== id) } : prev);
+    };
+
+    const addExperience = () => {
+        setEditForm(prev => prev ? {
+            ...prev,
+            experience: [...prev.experience, { id: crypto.randomUUID(), title: "", company: "", duration: "", description: "" }],
+        } : prev);
+    };
+
+    const addEducation = () => {
+        setEditForm(prev => prev ? {
+            ...prev,
+            education: [...prev.education, { id: crypto.randomUUID(), degree: "", institution: "", year: "" }],
+        } : prev);
     };
 
     const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
         const file = e.target.files[0];
-        if (file.size > MAX_FILE_SIZE) return alert("File too large. Max 2MB.");
+        if (file.size > MAX_FILE_SIZE) return void toast.error("File too large. Max 2MB.");
         setEditForm(prev => prev ? { ...prev, profileImage: file } : prev);
     };
 
     const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
         const file = e.target.files[0];
-        if (file.size > MAX_FILE_SIZE) return alert("File too large. Max 2MB.");
+        if (file.size > MAX_FILE_SIZE) return void toast.error("File too large. Max 2MB.");
         setEditForm(prev => prev ? { ...prev, coverImage: file } : prev);
     };
 
@@ -147,8 +183,7 @@ export default function Profile() {
         });
     };
 
-    if (loading) return <div className="text-center py-12 text-slate-400">Loading...</div>;
-    if (!user) return <div className="text-center py-12 text-slate-400">User not found</div>;
+    if (!user) return <div className="text-center py-12 text-slate-400">Loading...</div>;
 
     return (
         <div className="max-w-4xl mx-auto space-y-6 pb-12">
@@ -165,13 +200,13 @@ export default function Profile() {
                                 <X className="h-4.5 w-4.5" />
                                 <span>Cancel</span>
                             </button>
-                            <button type="button" onClick={handleSave} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
+                            <button type="button" onClick={handleSave} disabled={saving} className="disabled:opacity-50 flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
                                 <Save className="h-4.5 w-4.5" />
-                                <span>Save Changes</span>
+                                <span>{saving ? 'Saving...' : 'Save Changes'}</span>
                             </button>
                         </>
                     ) : (
-                        <button type="button" onClick={() => setIsEditing(true)} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
+                        <button type="button" onClick={startEditing} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
                             <Edit3 className="h-4 w-4" />
                             <span>Edit Profile</span>
                         </button>
@@ -184,9 +219,7 @@ export default function Profile() {
                 {/* Cover Banner */}
                 <div className="relative h-48 md:h-64 rounded-2xl overflow-hidden group border border-slate-800/80 bg-slate-900/40">
                     <img
-                        src={editForm?.coverImage instanceof File
-                            ? URL.createObjectURL(editForm.coverImage)
-                            : editForm?.coverImage || cover1}
+                        src={coverSrc}
                         alt="Cover"
                         className="w-full h-full object-cover"
                     />
@@ -194,7 +227,7 @@ export default function Profile() {
                         <>
                             <input
                                 type="file"
-                                accept="image/*"
+                                accept="image/jpeg,image/png,image/webp,image/gif"
                                 id="coverUpload"
                                 style={{ display: "none" }}
                                 onChange={handleCoverUpload}
@@ -210,9 +243,7 @@ export default function Profile() {
                 <div className="px-8 -mt-16 md:-mt-20 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6">
                     <div className="relative inline-block">
                         <img 
-                            src={editForm?.profileImage instanceof File
-                                ? URL.createObjectURL(editForm.profileImage)
-                                : editForm?.profileImage || profile1}
+                            src={avatarSrc}
                             alt="Profile"
                             className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-4 border-[#070913] bg-slate-950 shadow-xl"
                         />
@@ -220,7 +251,7 @@ export default function Profile() {
                             <>
                                 <input
                                     type="file"
-                                    accept="image/*"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
                                     id="avatarUpload"
                                     style={{ display: "none" }}
                                     onChange={handleAvatarUpload}
@@ -343,8 +374,38 @@ export default function Profile() {
                             </div>
                         </div>
 
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Experience</h3>
+                                <button type="button" onClick={addExperience} className="flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300"><Plus size={14} /> Add experience</button>
+                            </div>
+                            {editForm?.experience.map(exp => (
+                                <div key={exp.id} className="border border-slate-800 rounded-xl p-4 bg-slate-950/30 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    {EXPERIENCE_FIELDS.map(([field, label]) => (
+                                        <input key={field} aria-label={label} placeholder={label} value={exp[field] ?? ""} onChange={(e) => updateEntry("experience", exp.id, field, e.target.value)} className={inputClass} />
+                                    ))}
+                                    <button type="button" onClick={() => removeEntry("experience", exp.id)} className="text-left text-xs text-slate-500 hover:text-red-400">Remove</button>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Education</h3>
+                                <button type="button" onClick={addEducation} className="flex items-center gap-1 text-xs font-semibold text-indigo-400 hover:text-indigo-300"><Plus size={14} /> Add education</button>
+                            </div>
+                            {editForm?.education.map(edu => (
+                                <div key={edu.id} className="border border-slate-800 rounded-xl p-4 bg-slate-950/30 grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    {EDUCATION_FIELDS.map(([field, label]) => (
+                                        <input key={field} aria-label={label} placeholder={label} value={edu[field]} onChange={(e) => updateEntry("education", edu.id, field, e.target.value)} className={inputClass} />
+                                    ))}
+                                    <button type="button" onClick={() => removeEntry("education", edu.id)} className="text-left text-xs text-slate-500 hover:text-red-400">Remove</button>
+                                </div>
+                            ))}
+                        </div>
+
                         <div className="pt-4 border-t border-slate-850/60">
-                            <button onClick={() => setShowPasswordChange(!showPasswordChange)} className="flex items-center gap-2 text-xs font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 px-4 py-2.5 rounded-xl transition-all">
+                            <button type="button" onClick={() => setShowPasswordChange(!showPasswordChange)} className="flex items-center gap-2 text-xs font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 px-4 py-2.5 rounded-xl transition-all">
                                 <Lock size={14} />
                                 <span>{showPasswordChange ? 'Cancel Password Change' : 'Change Password'}</span>
                             </button>
@@ -405,12 +466,12 @@ export default function Profile() {
                     <div className="space-y-6">
                         <div className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-xl">
                             <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-1">{user.username}</h1>
-                            <p className="text-sm text-slate-400 mb-4 font-medium">{user.jobTitle} at {user.company || 'Independent'}</p>
+                            <p className="text-sm text-slate-400 mb-4 font-medium">{[user.jobTitle, user.company].filter(Boolean).join(' at ')}</p>
 
                             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 mb-6 border-b border-slate-850/80 pb-6">
                                 <div className="flex items-center gap-2">
                                     <MapPin size={14} className="text-slate-600" />
-                                    <span>{user.location}</span>
+                                    <span>{user.location || 'No location provided'}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <Mail size={14} className="text-slate-600" />
@@ -448,7 +509,7 @@ export default function Profile() {
                                     <span>Experience</span>
                                 </h3>
                                 <div className="space-y-6">
-                                    {user.experience?.map(exp => (
+                                    {user.experience.length > 0 ? user.experience.map(exp => (
                                         <div key={exp.id} className="border-l-2 border-slate-800 pl-6 relative space-y-1">
                                             <div className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-indigo-500/50 border border-indigo-400" />
                                             <h4 className="text-sm font-bold text-slate-200">{exp.title}</h4>
@@ -456,7 +517,7 @@ export default function Profile() {
                                             <p className="text-[10px] text-slate-500">{exp.duration}</p>
                                             <p className="text-xs text-slate-400 leading-relaxed mt-1.5">{exp.description}</p>
                                         </div>
-                                    )) || <p className="text-xs text-slate-500">No experience added yet.</p>}
+                                    )) : <p className="text-xs text-slate-500">No experience added yet.</p>}
                                 </div>
                             </div>
                         )}
@@ -468,14 +529,14 @@ export default function Profile() {
                                     <span>Education</span>
                                 </h3>
                                 <div className="space-y-6">
-                                    {user.education?.map(edu => (
+                                    {user.education.length > 0 ? user.education.map(edu => (
                                         <div key={edu.id} className="border-l-2 border-slate-800 pl-6 relative space-y-1">
                                             <div className="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-indigo-500/50 border border-indigo-400" />
                                             <h4 className="text-sm font-bold text-slate-200">{edu.degree}</h4>
                                             <p className="text-xs text-indigo-400 font-semibold">{edu.institution}</p>
                                             <p className="text-[10px] text-slate-500">{edu.year}</p>
                                         </div>
-                                    )) || <p className="text-xs text-slate-500">No education records.</p>}
+                                    )) : <p className="text-xs text-slate-500">No education records.</p>}
                                 </div>
                             </div>
                         )}

@@ -83,7 +83,7 @@ function FlipCard({
 }
 
 // --- Main Hero Component ---
-const TOTAL_IMAGES = 20;
+const TOTAL_IMAGES = 19;
 const MAX_SCROLL = 3000; // Virtual scroll range
 
 // Unsplash Images for professionals/connections preview
@@ -106,7 +106,6 @@ const IMAGES = [
     "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&q=80",
     "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&q=80",
     "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?w=150&q=80",
-    "https://images.unsplash.com/photo-1489980508314-941910ded1f4?w=150&q=80",
     "https://images.unsplash.com/photo-1506803682981-6e718a9dd3ee?w=150&q=80",
 ];
 
@@ -260,7 +259,7 @@ export default function ScrollMorphHero() {
             <div className="flex h-full w-full flex-col items-center justify-center" style={{ perspective: "1000px" }}>
 
                 {/* Intro Text (Fades out) */}
-                <div className="absolute z-10 flex flex-col items-center justify-center text-center pointer-events-none w-[90%] max-w-3xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                <div className="absolute z-30 flex flex-col items-center justify-center text-center pointer-events-none w-[90%] max-w-3xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                     <motion.h1
                         initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
                         animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 1 - morphValue * 2, y: 0, filter: "blur(0px)" } : { opacity: 0, filter: "blur(10px)" }}
@@ -282,7 +281,7 @@ export default function ScrollMorphHero() {
                 {/* Arc Active Content (Fades in) */}
                 <motion.div
                     style={{ opacity: contentOpacity, y: contentY }}
-                    className="absolute top-[15%] z-10 flex flex-col items-center justify-center text-center pointer-events-none px-6 w-full max-w-2xl"
+                    className="absolute top-[15%] z-30 flex flex-col items-center justify-center text-center pointer-events-none px-6 w-full max-w-2xl"
                 >
                     <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3 bg-gradient-to-r from-white via-indigo-200 to-purple-400 bg-clip-text text-transparent drop-shadow-md">
                         Discover Proxima

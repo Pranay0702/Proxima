@@ -37,7 +37,7 @@ export default function Landing() {
             </header>
 
             {/* Scroll Morph Hero Container */}
-            <main className="flex-1 pt-16">
+            <main className="h-[calc(100vh-3.5rem)] pt-16">
                 <ScrollMorphHero />
             </main>
 

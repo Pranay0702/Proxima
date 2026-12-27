@@ -12,10 +12,9 @@ import {
   AlertCircle 
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User__ } from '../../shared/interfaces/register.interface';
+import type { User__ } from '../../shared/interfaces/register.interface';
 import { toast } from 'react-toastify';
-import { AxiosError, AxiosResponse } from 'axios';
-import { register } from '../../shared/config/api';
+import { register, errorMessage } from '../../shared/config/api';
 
 interface FormErrors {
   [key: string]: string;
@@ -99,19 +98,16 @@ export default function Register() {
     }
 
     setIsLoading(true);
-    register(formData).then ((res: AxiosResponse) => {
-      console.log('checking for errors regarding response', res);
-      toast.success('Registration successful!');
-      navigate('/');
-    }).catch(
-      (error: AxiosError) => {
-        const message = error.response?.data as String ?? 'Server error';
-        toast.error(message);
-      }
-    ).finally(() => {
+    try {
+      const { confirmPassword, ...account } = formData;
+      await register(account);
+      toast.success('Registration successful! Please sign in.');
+      navigate('/login');
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
       setIsLoading(false);
-      }
-    )
+    }
   };
 
   const getPasswordStrength = (password: string): { strength: string; className: string } => {
