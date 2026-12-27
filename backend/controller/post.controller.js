@@ -14,11 +14,13 @@ function formatPost(post, userId) {
     comments: post.comments.length,
     commentsList: post.comments.map((c) => ({
       id: c._id,
+      authorId: c.author?._id ?? null,
       authorName: c.author?.username ?? 'Deleted User',
       message: c.message,
     })),
     createdAt: post.createdAt,
     author: {
+      id: post.author?._id ?? null,
       name: post.author?.username ?? 'Deleted User',
       avatar: toPublicUrl(post.author?.profileImage),
       title: post.author?.jobTitle ?? null,
@@ -27,8 +29,10 @@ function formatPost(post, userId) {
   };
 }
 
+// All posts, or one member's posts with ?author=<id>.
 export async function getPosts(req, res) {
-  const posts = await Post.find()
+  const { author } = req.query;
+  const posts = await Post.find(typeof author === 'string' ? { author } : {})
     .sort({ createdAt: -1 })
     .limit(100)
     .populate('author', AUTHOR_FIELDS)

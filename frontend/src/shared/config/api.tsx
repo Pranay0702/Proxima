@@ -43,6 +43,8 @@ export const login = (data: { username: string; password: string; rememberMe: bo
 
 export const getUserprofile = () => api.get<{ user: User1 }>('/users/profile');
 
+export const getUserById = (id: string) => api.get<{ user: User1 }>(`/users/${id}`);
+
 export const updateProfile = (data: FormData) => api.put<{ user: User1 }>('/users/upprofile', data);
 
 export const getUsers = (
@@ -50,7 +52,7 @@ export const getUsers = (
   signal?: AbortSignal,
 ) => api.get<{ users: User1[] }>('/users/list', { params, signal });
 
-export const getPosts = () => api.get<{ posts: Post[] }>('/posts');
+export const getPosts = (author?: string) => api.get<{ posts: Post[] }>('/posts', { params: { author } });
 export const createPost = (content: string) => api.post<{ post: Post }>('/posts', { content });
 export const likePost = (id: string) => api.post<{ likes: number; likedByUser: boolean }>(`/posts/${id}/like`);
 export const commentPost = (id: string, message: string) => api.post<{ post: Post }>(`/posts/${id}/comment`, { message });

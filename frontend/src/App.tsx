@@ -6,6 +6,7 @@ import LoginGuard from './shared/guards/loginGuard.tsx';
 import AuthGuard from './shared/guards/authGurard.tsx';
 import Network from './pages/network/network.tsx';
 import Profile from './pages/profile/profile.tsx';
+import Member from './pages/member/member.tsx';
 import Landing from './pages/landing/landing.tsx';
 import { SearchProvider } from './shared/context/SearchContext.tsx';
 import AuthLayout from './shared/layouts/AuthLayout.tsx';
@@ -38,6 +39,7 @@ function App() {
         <Route path='/home' element={<Home />} />
         <Route path='/network' element={<Network />} />
         <Route path='/profile' element={<Profile />} />
+        <Route path='/users/:id' element={<Member />} />
       </Route>
 
       <Route path='*' element={<Navigate to='/' replace />} />

@@ -66,7 +66,8 @@ export default function AuthLayout() {
       setNotifications(prev => prev.map(item => item.id === n.id ? { ...item, isRead: true } : item));
     }
     setShowNotifications(false);
-    navigate(n.type === "like" || n.type === "comment" ? "/home" : "/network");
+    const isPost = n.type === "like" || n.type === "comment";
+    navigate(isPost || !n.actorId ? "/profile" : `/users/${n.actorId}`);
   };
 
   const getNotificationIcon = (type: string) => {
