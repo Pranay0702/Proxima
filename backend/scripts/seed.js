@@ -48,12 +48,13 @@ async function seed() {
     if (user !== actor) notifications.push({ user: users[user], actor: users[actor], type, createdAt });
   };
 
-  for (const { author, hoursAgo, content, likes, comments } of posts) {
+  for (const { author, hoursAgo, content, image, likes, comments } of posts) {
     const createdAt = new Date(now - hoursAgo * HOUR);
     const later = new Date(now - (hoursAgo * HOUR) / 2);
     await Post.create({
       author: users[author],
       content,
+      image,
       createdAt,
       likes: likes.length,
       likedBy: likes.map((i) => users[i]),

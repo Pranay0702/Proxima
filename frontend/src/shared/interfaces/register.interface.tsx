@@ -69,7 +69,8 @@ export interface User1 {
 export interface Post {
      id: string;      
      content: string;
-     image?: string;
+     image: string | null;
+     editedAt: string | null;
      likes: number;
      comments: number;
      createdAt: string;

@@ -1,32 +1,22 @@
 import profile1 from '../../imgs/profile1.jpg';
 import type { ConnectionStatus, Post, User1 } from '../../shared/interfaces/register.interface';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus, Users, BookOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
 import { useSearch } from '../../shared/context/SearchContext.tsx';
 import { useLayout } from '../../shared/layouts/AuthLayout';
-import { createPost, errorMessage, getPosts, getUsers } from '../../shared/config/api';
+import { getUsers } from '../../shared/config/api';
 import ConnectButton from '../../shared/components/ConnectButton';
 import MemberLink from '../../shared/components/MemberLink';
-import PostCard from '../../shared/components/PostCard';
+import PostComposer from '../../shared/components/PostComposer';
+import PostList from '../../shared/components/PostList';
 
 export default function Home() {
   const { searchTerm } = useSearch();
   const { profile: currentProfile } = useLayout();
   const [users, setUsers] = useState<User1[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loadingPosts, setLoadingPosts] = useState(true);
-  const [newPostContent, setNewPostContent] = useState('');
-  const [posting, setPosting] = useState(false);
-  const postInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    getPosts()
-      .then(res => setPosts(res.data.posts))
-      .catch(error => toast.error(errorMessage(error), { toastId: 'posts' }))
-      .finally(() => setLoadingPosts(false));
-  }, []);
+  const [newPost, setNewPost] = useState<Post | null>(null);
+  const postInputRef = useRef<HTMLTextAreaElement>(null);
 
   // Waits for a pause in typing, and drops replies to searches that are out of date.
   useEffect(() => {
@@ -47,25 +37,6 @@ export default function Home() {
       controller.abort();
     };
   }, [searchTerm]);
-
-  const updatePost = (updated: Post) => {
-    setPosts(prev => prev.map(post => (post.id === updated.id ? updated : post)));
-  };
-
-  const handleCreatePost = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!newPostContent.trim() || posting) return;
-    setPosting(true);
-    try {
-      const res = await createPost(newPostContent);
-      setPosts(prev => [res.data.post, ...prev]);
-      setNewPostContent('');
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
-      setPosting(false);
-    }
-  };
 
   const handleConnectionChange = (userId: string, connectionStatus: ConnectionStatus) => {
     setUsers(prev => prev.map(u => (u._id === userId ? { ...u, connectionStatus } : u)));
@@ -117,33 +88,8 @@ export default function Home() {
 
       {/* Center Feed */}
       <main className="lg:col-span-2 space-y-6">
-        <form onSubmit={handleCreatePost} className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-5 shadow-xl flex items-center gap-4">
-          <img
-            src={currentProfile?.profileImage || profile1}
-            alt="Your avatar"
-            className="w-10 h-10 rounded-full object-cover border border-slate-700"
-          />
-          <input
-            ref={postInputRef}
-            type="text"
-            placeholder="Share your thoughts with the community..."
-            className="flex-1 min-w-0 bg-slate-950/50 border border-slate-805 hover:border-slate-800 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500 transition-all outline-none"
-            value={newPostContent}
-            onChange={(e) => setNewPostContent(e.target.value)}
-          />
-          <button type="submit" disabled={posting || !newPostContent.trim()} className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-5 py-2.5 font-medium text-sm transition-all shadow-md shadow-indigo-600/25 disabled:opacity-50">Post</button>
-        </form>
-
-        <div className="space-y-6">
-          {posts.length === 0 && (
-            <p className="text-sm text-slate-500 text-center py-8">
-              {loadingPosts ? 'Loading posts...' : 'No posts yet. Be the first to share something.'}
-            </p>
-          )}
-          {posts.map(post => (
-            <PostCard key={post.id} post={post} onChange={updatePost} />
-          ))}
-        </div>
+        <PostComposer avatar={currentProfile?.profileImage} inputRef={postInputRef} onPosted={setNewPost} />
+        <PostList newPost={newPost} emptyText="No posts yet. Be the first to share something." />
       </main>
 
       {/* Right Sidebar */}

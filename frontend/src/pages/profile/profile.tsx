@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import profile1 from '../../imgs/profile1.jpg';
@@ -7,6 +7,7 @@ import { errorMessage, updateProfile } from "../../shared/config/api";
 import { useLayout } from "../../shared/layouts/AuthLayout";
 import MemberPosts from "../../shared/components/MemberPosts";
 import ProfileDetails from "../../shared/components/ProfileDetails";
+import { IMAGE_TYPES, imageProblem, useImageUrl } from "../../shared/utils/image";
 import type { User1 } from "../../shared/interfaces/register.interface";
 import { ArrowLeft, Camera, Edit3, Plus, Save, X, Lock, EyeOff, Eye } from 'lucide-react';
 
@@ -30,18 +31,6 @@ const EDUCATION_FIELDS = [
     ["year", "Year"],
 ] as const;
 
-// Returns a URL for a picked file, released again when the file changes.
-function useFilePreview(image: string | File | undefined) {
-    const [preview, setPreview] = useState<string>();
-    useEffect(() => {
-        if (!(image instanceof File)) return setPreview(undefined);
-        const url = URL.createObjectURL(image);
-        setPreview(url);
-        return () => URL.revokeObjectURL(url);
-    }, [image]);
-    return image instanceof File ? preview : image;
-}
-
 export default function Profile() {
     const { profile: user, setProfile: setUser } = useLayout();
     const navigate = useNavigate();
@@ -58,10 +47,9 @@ export default function Profile() {
         newPassword: "",
         confirmPassword: "",
     });
-    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
     const shown = isEditing ? editForm : user;
-    const avatarSrc = useFilePreview(shown?.profileImage) || profile1;
-    const coverSrc = useFilePreview(shown?.coverImage) || cover1;
+    const avatarSrc = useImageUrl(shown?.profileImage) || profile1;
+    const coverSrc = useImageUrl(shown?.coverImage) || cover1;
 
     const onBack = () => navigate(-1);
 
@@ -167,14 +155,16 @@ export default function Profile() {
     const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
         const file = e.target.files[0];
-        if (file.size > MAX_FILE_SIZE) return void toast.error("File too large. Max 2MB.");
+        const problem = imageProblem(file);
+        if (problem) return void toast.error(problem);
         setEditForm(prev => prev ? { ...prev, profileImage: file } : prev);
     };
 
     const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files || e.target.files.length === 0) return;
         const file = e.target.files[0];
-        if (file.size > MAX_FILE_SIZE) return void toast.error("File too large. Max 2MB.");
+        const problem = imageProblem(file);
+        if (problem) return void toast.error(problem);
         setEditForm(prev => prev ? { ...prev, coverImage: file } : prev);
     };
 
@@ -229,7 +219,7 @@ export default function Profile() {
                         <>
                             <input
                                 type="file"
-                                accept="image/jpeg,image/png,image/webp,image/gif"
+                                accept={IMAGE_TYPES}
                                 id="coverUpload"
                                 style={{ display: "none" }}
                                 onChange={handleCoverUpload}
@@ -253,7 +243,7 @@ export default function Profile() {
                             <>
                                 <input
                                     type="file"
-                                    accept="image/jpeg,image/png,image/webp,image/gif"
+                                    accept={IMAGE_TYPES}
                                     id="avatarUpload"
                                     style={{ display: "none" }}
                                     onChange={handleAvatarUpload}

@@ -30,7 +30,7 @@ export const posts = [
   { author: 1, hoursAgo: 9, content: 'Spent the morning removing buttons from a settings page. Nobody will notice, and that is the point.', likes: [2, 3, 6], comments: [[6, 'The best kind of redesign.']] },
   { author: 5, hoursAgo: 20, content: 'Our deploys went from 25 minutes to 4. The fix was caching dependencies and running tests in parallel.', likes: [3, 9, 10, 11], comments: [[10, 'Which cache did you use?']] },
   { author: 4, hoursAgo: 28, content: 'Reminder: always plot your data before you model it.', likes: [1, 10], comments: [] },
-  { author: 7, hoursAgo: 46, content: 'Our trekking app now works fully offline. Tested it at 4,000 metres last weekend.', likes: [0, 1, 4, 5, 11], comments: [[1, 'The best test environment there is.']] },
+  { author: 7, hoursAgo: 46, content: 'Our trekking app now works fully offline. Tested it at 4,000 metres last weekend.', image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1000&q=80', likes: [0, 1, 4, 5, 11], comments: [[1, 'The best test environment there is.']] },
   { author: 9, hoursAgo: 70, content: 'Please hash your passwords, limit your login attempts and never log request bodies.', likes: [0, 3, 5, 10], comments: [[0, 'Adding this to my checklist.']] },
   { author: 11, hoursAgo: 96, content: 'We are hiring our first two engineers. Remote friendly. Message me if you like small teams.', likes: [7, 8], comments: [[8, 'Happy to help you find people.']] },
 ];
