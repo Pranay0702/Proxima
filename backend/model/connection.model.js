@@ -17,4 +17,9 @@ export function statusFor(connection, userId) {
 
 export const pairKey = (a, b) => [String(a), String(b)].sort().join(':');
 
-export default mongoose.model('Connection', connectionSchema);
+const Connection = mongoose.model('Connection', connectionSchema);
+
+export const areConnected = async (a, b) =>
+  Boolean(await Connection.exists({ pair: pairKey(a, b), status: 'accepted' }));
+
+export default Connection;

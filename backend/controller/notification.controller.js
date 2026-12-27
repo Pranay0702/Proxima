@@ -1,11 +1,4 @@
-import Notification from '../model/notification.model.js';
-
-const TEXT = {
-  like: ['New Like', 'liked your post'],
-  comment: ['New Comment', 'commented on your post'],
-  connection: ['Connection Request', 'sent you a connection request'],
-  accepted: ['Request Accepted', 'accepted your connection request'],
-};
+import Notification, { formatNotification } from '../model/notification.model.js';
 
 export async function getNotifications(req, res) {
   const notifications = await Notification.find({ user: req.user.id })
@@ -13,15 +6,7 @@ export async function getNotifications(req, res) {
     .limit(50)
     .populate('actor', 'username');
   res.json({
-    notifications: notifications.map((n) => ({
-      id: n._id,
-      actorId: n.actor?._id ?? null,
-      type: n.type,
-      title: TEXT[n.type][0],
-      message: `${n.actor?.username ?? 'Someone'} ${TEXT[n.type][1]}`,
-      createdAt: n.createdAt,
-      isRead: n.isRead,
-    })),
+    notifications: notifications.map(formatNotification),
   });
 }
 

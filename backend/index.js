@@ -1,4 +1,6 @@
+import { createServer } from 'http';
 import app from './app.js';
+import { startRealtime } from './realtime.js';
 import mongoose from 'mongoose';
 
 const PORT = process.env.PORT || process.env.port || 3000;
@@ -18,10 +20,12 @@ try {
   process.exit(1);
 }
 
-const server = app.listen(PORT, (error) => {
-  if (error) {
-    console.error(`❌ Could not start on port ${PORT}:`, error.message);
-    process.exit(1);
-  }
+const server = createServer(app);
+startRealtime(server);
+server.on('error', (error) => {
+  console.error(`❌ Could not start on port ${PORT}:`, error.message);
+  process.exit(1);
+});
+server.listen(PORT, () => {
   console.log(`🚀 Server running at http://localhost:${server.address().port}`);
 });

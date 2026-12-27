@@ -35,6 +35,17 @@ export const posts = [
   { author: 11, hoursAgo: 96, content: 'We are hiring our first two engineers. Remote friendly. Message me if you like small teams.', likes: [7, 8], comments: [[8, 'Happy to help you find people.']] },
 ];
 
+// Between the demo user and a connection. "me" marks messages the demo user sent.
+export const messages = [
+  { with: 2, minutesAgo: 190, text: 'Hey! Saw your post about the MERN project. How is it going?' },
+  { with: 2, minutesAgo: 185, me: true, text: 'Really well, thanks. I just added live chat.' },
+  { with: 2, minutesAgo: 182, text: 'Nice, is it Socket.IO?' },
+  { with: 2, minutesAgo: 180, me: true, text: 'Yes. Typing indicators and read receipts work too.' },
+  { with: 2, minutesAgo: 12, text: 'I would love to see how you handle the login for it.', unread: true },
+  { with: 10, minutesAgo: 1500, me: true, text: 'Do you index the field you sort by?' },
+  { with: 10, minutesAgo: 1440, text: 'Always. Sorting without an index gets slow fast.' },
+];
+
 export const connections = {
   accepted: [[0, 2], [1, 0], [0, 10], [2, 3], [3, 9], [4, 10], [5, 9], [6, 2], [7, 1], [8, 11]],
   pending: [[8, 0], [3, 0]], // requests waiting for the demo user to answer
