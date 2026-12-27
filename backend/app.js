@@ -7,6 +7,7 @@ import userRoutes from './routes/user.route.js';
 import postRoutes from './routes/post.route.js';
 import connectionRoutes from './routes/connection.route.js';
 import notificationRoutes from './routes/notification.route.js';
+import jobRoutes from './routes/job.route.js';
 import messageRoutes from './routes/message.route.js';
 import publicRoutes from './routes/public.route.js';
 import { UPLOAD_DIR } from './middleware/upload.middleware.js';
@@ -30,6 +31,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/connections', connectionRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/jobs', jobRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/public', publicRoutes);
 

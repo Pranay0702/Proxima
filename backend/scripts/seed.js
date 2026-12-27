@@ -6,12 +6,14 @@ import 'dotenv/config';
 import { randomBytes } from 'crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
+import Application from '../model/application.model.js';
 import Connection, { pairKey } from '../model/connection.model.js';
+import Job from '../model/job.model.js';
 import Message from '../model/message.model.js';
 import Notification from '../model/notification.model.js';
 import Post from '../model/post.model.js';
 import User from '../model/user.model.js';
-import { connections, members, messages, posts } from './seed-data.js';
+import { connections, jobs, members, messages, posts } from './seed-data.js';
 
 const HOUR = 60 * 60 * 1000;
 const uri = process.argv.includes('--local') ? 'mongodb://127.0.0.1:27018/proxima' : process.env.MONGO_URI;
@@ -22,6 +24,9 @@ async function removeOldDemo() {
   await Connection.deleteMany({ $or: [{ from: { $in: ids } }, { to: { $in: ids } }] });
   await Notification.deleteMany({ $or: [{ user: { $in: ids } }, { actor: { $in: ids } }] });
   await Message.deleteMany({ $or: [{ from: { $in: ids } }, { to: { $in: ids } }] });
+  const jobIds = await Job.find({ postedBy: { $in: ids } }).distinct('_id');
+  await Application.deleteMany({ $or: [{ job: { $in: jobIds } }, { applicant: { $in: ids } }] });
+  await Job.deleteMany({ _id: { $in: jobIds } });
   // Take back what demo members did on posts by real members.
   for (const post of await Post.find({ $or: [{ likedBy: { $in: ids } }, { 'comments.author': { $in: ids } }] })) {
     const isDemo = (id) => ids.some((demoId) => demoId.equals(id));
@@ -72,6 +77,14 @@ async function seed() {
       if (status === 'pending') addNotification(to, from, 'connection', new Date(now - HOUR));
     }
   }
+  for (const { postedBy, daysAgo, applicants, ...job } of jobs) {
+    const { _id } = await Job.create({ ...job, postedBy: users[postedBy], createdAt: new Date(now - daysAgo * 24 * HOUR) });
+    for (const [i, note] of applicants) {
+      const createdAt = new Date(now - daysAgo * 12 * HOUR);
+      await Application.create({ job: _id, applicant: users[i], note, createdAt });
+      addNotification(postedBy, i, 'application', createdAt);
+    }
+  }
   await Notification.create(notifications);
 
   await Message.create(messages.map(({ with: other, minutesAgo, me, text, unread }) => {
@@ -85,7 +98,7 @@ async function seed() {
       readAt: unread ? null : createdAt,
     };
   }));
-  console.log(`✅ Demo ready: ${users.length} members, ${posts.length} posts`);
+  console.log(`✅ Demo ready: ${users.length} members, ${posts.length} posts, ${jobs.length} jobs`);
 }
 
 try {

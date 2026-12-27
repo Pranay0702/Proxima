@@ -4,7 +4,7 @@ import { emitTo } from '../realtime.js';
 const notificationSchema = new mongoose.Schema({
   user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   actor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  type: { type: String, enum: ['like', 'comment', 'connection', 'accepted'], required: true },
+  type: { type: String, enum: ['like', 'comment', 'connection', 'accepted', 'application'], required: true },
   isRead: { type: Boolean, default: false },
 }, { timestamps: true });
 
@@ -15,6 +15,7 @@ const TEXT = {
   comment: ['New Comment', 'commented on your post'],
   connection: ['Connection Request', 'sent you a connection request'],
   accepted: ['Request Accepted', 'accepted your connection request'],
+  application: ['New Applicant', 'applied to your job'],
 };
 
 // Expects "actor" to be populated with the username.

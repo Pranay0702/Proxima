@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, Link, NavLink, useNavigate, useLocation, useOutletContext } from "react-router-dom";
-import { Compass, Search, House, Bell, LogOut, MessageCircle, Users, X, type LucideIcon } from "lucide-react";
+import { Briefcase, Compass, Search, House, Bell, LogOut, MessageCircle, Users, X, type LucideIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import {
   clearSession,
@@ -65,6 +65,7 @@ export default function AuthLayout() {
   const links = [
     { to: "/home", label: "Home", icon: House },
     { to: "/network", label: "Network", icon: Users },
+    { to: "/jobs", label: "Jobs", icon: Briefcase },
     { to: "/messages", label: "Messages", icon: MessageCircle, badge: unreadMessages },
   ];
 
@@ -132,6 +133,7 @@ export default function AuthLayout() {
       setNotifications(prev => prev.map(item => item.id === n.id ? { ...item, isRead: true } : item));
     }
     setShowNotifications(false);
+    if (n.type === "application") return navigate("/jobs?view=posted");
     const isPost = n.type === "like" || n.type === "comment";
     navigate(isPost || !n.actorId ? "/profile" : `/users/${n.actorId}`);
   };
@@ -142,6 +144,7 @@ export default function AuthLayout() {
       case "comment": return "💬";
       case "connection":
       case "accepted": return "🤝";
+      case "application": return "💼";
       default: return "🔔";
     }
   };
