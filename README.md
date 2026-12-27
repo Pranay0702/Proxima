@@ -55,7 +55,17 @@ If you use your own MongoDB, run `npm run seed` instead.
 | `backend/.env` | `PORT` | Backend port, default 3000 |
 | `backend/.env` | `CLIENT_URL` | Frontend address allowed to call the backend |
 | `backend/.env` | `SERVER_URL` | Public backend address, used in image links |
+| `backend/.env` | `CLOUDINARY_URL` | Stores uploaded photos on Cloudinary instead of `backend/uploads` |
 | `frontend/.env` | `VITE_API_URL` | API address, default `http://localhost:3000/api` |
+
+## Put it online
+
+1. **MongoDB Atlas:** create a free cluster and a database user, allow access from anywhere (`0.0.0.0/0`), and copy the connection string. Add `/proxima` before the `?` so the data has its own database.
+2. **Cloudinary:** create an account and copy the `CLOUDINARY_URL` value (API Keys page).
+3. **Render:** choose New > Blueprint and pick this repository. `render.yaml` sets everything up and asks for `MONGO_URI`, `CLOUDINARY_URL` and `CLIENT_URL`.
+4. **Vercel:** import this repository with Root Directory `frontend`, and set `VITE_API_URL` to the Render address followed by `/api`.
+5. Set `CLIENT_URL` on Render to the Vercel address.
+6. **Demo data:** put the Atlas address in `MONGO_URI` in your own `backend/.env` and run `npm run seed` in `backend`.
 
 ## Checks
 
