@@ -35,6 +35,16 @@ export const posts = [
   { author: 11, hoursAgo: 96, content: 'We are hiring our first two engineers. Remote friendly. Message me if you like small teams.', likes: [7, 8], comments: [[8, 'Happy to help you find people.']] },
 ];
 
+// The demo user posted the first job, so there are applicants to look at.
+export const jobs = [
+  { postedBy: 0, daysAgo: 1, title: 'React Developer', company: 'Proxima Labs', location: 'Kathmandu, Nepal', type: 'Full-time', workplace: 'Hybrid', description: 'Build and improve the web app used by our members.\n\nYou know React and TypeScript, care about accessibility, and like working closely with design.', applicants: [[2, 'I have spent three years building React apps and would love to talk.'], [10, 'Mostly backend, but I am keen to move closer to the frontend.']] },
+  { postedBy: 11, daysAgo: 2, title: 'Founding Engineer', company: 'Novak & Co', location: 'Prague, Czechia', type: 'Full-time', workplace: 'Remote', description: 'Join as one of our first two engineers.\n\nYou will choose the stack, talk to customers and ship every week.', applicants: [[5, 'Happy to own the infrastructure from day one.']] },
+  { postedBy: 3, daysAgo: 3, title: 'Backend Engineer (Node.js)', company: 'Northwind', location: 'Madrid, Spain', type: 'Full-time', workplace: 'Hybrid', description: 'Design APIs that serve thousands of requests a second.\n\nExperience with MongoDB and queues is a plus.', applicants: [[10, '']] },
+  { postedBy: 1, daysAgo: 5, title: 'UX Design Intern', company: 'Himal Studio', location: 'Lalitpur, Nepal', type: 'Internship', workplace: 'On-site', description: 'Three months of real product work with a small team.\n\nBring a portfolio with one project you are proud of.', applicants: [] },
+  { postedBy: 9, daysAgo: 7, title: 'Security Consultant', company: 'Northwind', location: 'Lagos, Nigeria', type: 'Contract', workplace: 'Remote', description: 'A six-week review of our web platform, with a written report at the end.', applicants: [] },
+  { postedBy: 6, daysAgo: 9, title: 'Content Writer', company: 'Brightside', location: 'Dubai, UAE', type: 'Part-time', workplace: 'Remote', description: 'Two articles a week about technology, written for people who do not work in it.', applicants: [] },
+];
+
 // Between the demo user and a connection. "me" marks messages the demo user sent.
 export const messages = [
   { with: 2, minutesAgo: 190, text: 'Hey! Saw your post about the MERN project. How is it going?' },

@@ -1,5 +1,7 @@
 import axios from 'axios';
-import type { AppNotification, ConnectionStatus, Conversation, LandingData, Message, Post, User1 } from '../interfaces/register.interface';
+import type {
+  Applicant, AppNotification, ConnectionStatus, Conversation, Job, JobDraft, LandingData, Message, Post, User1,
+} from '../interfaces/register.interface';
 
 export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
@@ -89,3 +91,15 @@ export const getMessages = (userId: string, cursor?: string | null) =>
   api.get<{ messages: Message[]; nextCursor: string | null }>(`/messages/${userId}`, { params: { cursor } });
 export const sendMessage = (userId: string, text: string) => api.post<{ message: Message }>(`/messages/${userId}`, { text });
 export const markMessagesRead = (userId: string) => api.put(`/messages/${userId}/read`);
+
+export type JobView = 'all' | 'applied' | 'posted';
+export const getJobs = (
+  params: { view: JobView; search?: string; type?: string; workplace?: string; cursor?: string | null },
+  signal?: AbortSignal,
+) => api.get<{ jobs: Job[]; nextCursor: string | null }>('/jobs', { params, signal });
+export const createJob = (job: JobDraft) => api.post<{ job: Job }>('/jobs', job);
+export const setJobOpen = (id: string, isOpen: boolean) => api.patch<{ job: Job }>(`/jobs/${id}`, { isOpen });
+export const deleteJob = (id: string) => api.delete(`/jobs/${id}`);
+export const applyToJob = (id: string, note: string) => api.post(`/jobs/${id}/apply`, { note });
+export const withdrawApplication = (id: string) => api.delete(`/jobs/${id}/apply`);
+export const getApplicants = (id: string) => api.get<{ applicants: Applicant[] }>(`/jobs/${id}/applicants`);

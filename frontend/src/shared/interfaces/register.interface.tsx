@@ -24,6 +24,34 @@ export interface Conversation {
      unread: number;
 }
 
+export interface JobDraft {
+     title: string;
+     company: string;
+     location: string;
+     type: string;
+     workplace: string;
+     description: string;
+}
+
+export interface Job extends JobDraft {
+     id: string;
+     isOpen: boolean;
+     createdAt: string;
+     postedBy: { id: string | null; name: string };
+     isMine: boolean;
+     applied: boolean;
+     applicantCount: number | null;
+}
+
+export interface Applicant {
+     id: string;
+     name: string;
+     title: string | null;
+     avatar: string | null;
+     note: string;
+     createdAt: string;
+}
+
 export interface LandingData {
      memberCount: number;
      postCount: number;

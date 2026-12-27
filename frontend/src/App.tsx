@@ -7,6 +7,7 @@ import AuthGuard from './shared/guards/authGurard.tsx';
 import Network from './pages/network/network.tsx';
 import Profile from './pages/profile/profile.tsx';
 import Member from './pages/member/member.tsx';
+import Jobs from './pages/jobs/jobs.tsx';
 import Messages from './pages/messages/messages.tsx';
 import Landing from './pages/landing/landing.tsx';
 import { SearchProvider } from './shared/context/SearchContext.tsx';
@@ -40,6 +41,7 @@ function App() {
         <Route path='/home' element={<Home />} />
         <Route path='/network' element={<Network />} />
         <Route path='/profile' element={<Profile />} />
+        <Route path='/jobs' element={<Jobs />} />
         <Route path='/messages' element={<Messages />} />
         <Route path='/messages/:id' element={<Messages />} />
         <Route path='/users/:id' element={<Member />} />
