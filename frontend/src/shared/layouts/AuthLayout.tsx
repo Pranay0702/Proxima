@@ -1,19 +1,49 @@
-import { useEffect, useState } from "react";
-import { Outlet, Link, useNavigate, useLocation, useOutletContext } from "react-router-dom";
-import { Compass, Search, House, Bell, LogOut, Users, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Outlet, Link, NavLink, useNavigate, useLocation, useOutletContext } from "react-router-dom";
+import { Compass, Search, House, Bell, LogOut, MessageCircle, Users, X, type LucideIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import {
   clearSession,
   errorMessage,
   getNotifications,
+  getUnreadMessages,
   getUserprofile,
   markAllNotificationsRead,
   markNotificationRead,
 } from "../config/api";
 import type { AppNotification, User1 } from "../interfaces/register.interface";
+import { socket, useSocketEvent } from "../realtime/socket";
 import { timeAgo } from "../utils/timeAgo";
 import { useSearch } from "../context/SearchContext";
 import profile1 from "../../imgs/profile1.jpg";
+
+interface NavItemProps {
+  to: string;
+  label: string;
+  icon?: LucideIcon;
+  avatar?: string;
+  badge?: number;
+  className?: string;
+}
+
+function NavItem({ to, label, icon: Icon, avatar, badge = 0, className = "" }: NavItemProps) {
+  return (
+    <NavLink
+      to={to}
+      aria-label={badge ? `${label}, ${badge} unread` : label}
+      className={({ isActive }) => `relative flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all ${className} ${
+        isActive ? "bg-indigo-600/10 text-indigo-400" : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
+      }`}
+    >
+      {Icon && <Icon className="h-5 w-5 md:h-4 md:w-4" />}
+      {avatar && <img src={avatar} alt="Avatar" className="h-5 w-5 rounded-full object-cover border border-slate-700" />}
+      <span className="hidden xl:inline">{label}</span>
+      {badge > 0 && (
+        <span className="absolute -top-1 -right-1 flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">{badge}</span>
+      )}
+    </NavLink>
+  );
+}
 
 export interface LayoutContext {
   profile: User1 | null;
@@ -27,9 +57,16 @@ export default function AuthLayout() {
   const [profile, setProfile] = useState<User1 | null>(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [unreadMessages, setUnreadMessages] = useState(0);
 
   const navigate = useNavigate();
   const location = useLocation();
+
+  const links = [
+    { to: "/home", label: "Home", icon: House },
+    { to: "/network", label: "Network", icon: Users },
+    { to: "/messages", label: "Messages", icon: MessageCircle, badge: unreadMessages },
+  ];
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
@@ -40,11 +77,40 @@ export default function AuthLayout() {
       .catch(err => toast.error(errorMessage(err), { toastId: "profile" }));
   }, [location.pathname]);
 
-  useEffect(() => {
+  const loadNotifications = useCallback(() => {
     getNotifications()
       .then(res => setNotifications(res.data.notifications))
       .catch(err => console.error("Error fetching notifications:", err));
-  }, [location.pathname, showNotifications]);
+  }, []);
+
+  const loadUnread = useCallback(() => {
+    getUnreadMessages()
+      .then(res => setUnreadMessages(res.data.unread))
+      .catch(err => console.error("Error fetching unread messages:", err));
+  }, []);
+
+  // One live connection for the whole signed-in area.
+  useEffect(() => {
+    socket.connect();
+    return () => void socket.disconnect();
+  }, []);
+
+  // Loaded on every (re)connection, which also catches up on anything missed while offline.
+  useSocketEvent("connect", () => {
+    loadNotifications();
+    loadUnread();
+  });
+  useEffect(() => {
+    loadNotifications();
+    loadUnread();
+  }, [loadNotifications, loadUnread]);
+
+  useSocketEvent("notification", (n: AppNotification) => {
+    setNotifications(prev => [n, ...prev.filter(item => item.id !== n.id)]);
+    toast.info(n.message, { toastId: n.id, onClick: () => handleNotificationClick(n) });
+  });
+  useSocketEvent("message", loadUnread);
+  useSocketEvent("unread", loadUnread);
 
   const onLogout = () => {
     clearSession();
@@ -108,33 +174,13 @@ export default function AuthLayout() {
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex items-center gap-1 md:gap-4">
-            <Link
-              to="/home"
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all no-underline ${
-                location.pathname === "/home" 
-                  ? "bg-indigo-600/10 text-indigo-400" 
-                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
-              }`}
-            >
-              <House className="h-4 w-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link
-              to="/network"
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all no-underline ${
-                location.pathname === "/network" 
-                  ? "bg-indigo-600/10 text-indigo-400" 
-                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Network</span>
-            </Link>
+          <nav className="flex items-center gap-1">
+            {links.map(link => <NavItem key={link.to} {...link} className="hidden md:flex" />)}
 
             {/* Notifications Toggle */}
             <button
+              type="button"
+              aria-label={`Notifications, ${unreadCount} unread`}
               onClick={() => setShowNotifications(!showNotifications)}
               className={`relative flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all ${
                 showNotifications 
@@ -143,7 +189,7 @@ export default function AuthLayout() {
               }`}
             >
               <Bell className="h-4 w-4" />
-              <span className="hidden sm:inline">Notifications</span>
+              <span className="hidden xl:inline">Notifications</span>
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 sm:-right-2 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white ring-2 ring-slate-950">
                   {unreadCount}
@@ -151,28 +197,16 @@ export default function AuthLayout() {
               )}
             </button>
 
-            <Link
-              to="/profile"
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all no-underline ${
-                location.pathname === "/profile" 
-                  ? "bg-indigo-600/10 text-indigo-400" 
-                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-900/60"
-              }`}
-            >
-              <img
-                src={profile?.profileImage || profile1}
-                alt="Avatar"
-                className="h-5 w-5 rounded-full object-cover border border-slate-700"
-              />
-              <span className="hidden sm:inline">Profile</span>
-            </Link>
+            <NavItem to="/profile" label="Profile" avatar={profile?.profileImage || profile1} className="hidden md:flex" />
 
             <button
+              type="button"
+              aria-label="Logout"
               onClick={onLogout}
               className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
             >
               <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Logout</span>
+              <span className="hidden xl:inline">Logout</span>
             </button>
           </nav>
         </div>
@@ -233,11 +267,17 @@ export default function AuthLayout() {
       )}
 
       {/* Main Page Content */}
-      <main className="flex-1 py-6">
+      <main className="flex-1 pt-6 pb-24 md:pb-6">
         <div className="w-full max-w-7xl mx-auto px-4">
           <Outlet context={{ profile, setProfile } satisfies LayoutContext} />
         </div>
       </main>
+
+      {/* Main navigation on small screens */}
+      <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 z-40 flex justify-around border-t border-slate-800/80 bg-slate-950/90 backdrop-blur-md px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+        {links.map(link => <NavItem key={link.to} {...link} />)}
+        <NavItem to="/profile" label="Profile" avatar={profile?.profileImage || profile1} />
+      </nav>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
-import { ArrowLeft } from 'lucide-react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import cover1 from '../../imgs/cover1.png';
 import profile1 from '../../imgs/profile1.jpg';
 import { errorMessage, getUserById } from '../../shared/config/api';
@@ -61,7 +61,12 @@ function MemberProfile({ id }: { id: string }) {
           </div>
           <div className="relative px-8 -mt-16 md:-mt-20 flex flex-wrap items-end justify-between gap-4">
             <img src={user.profileImage || profile1} alt={user.username} className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-4 border-[#070913] bg-slate-950 shadow-xl" />
-            <div className="w-56">
+            <div className="w-56 space-y-2">
+              {user.connectionStatus === 'connected' && (
+                <Link to={`/messages/${user._id}`} className="flex items-center justify-center gap-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-xl transition-all">
+                  <MessageCircle className="h-4 w-4" /> Message
+                </Link>
+              )}
               <ConnectButton user={user} onChange={handleConnectionChange} />
             </div>
           </div>

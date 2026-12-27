@@ -7,6 +7,23 @@ export interface User__ {
      password: string;
      confirmPassword: string;}
 
+export interface Message {
+     id: string;
+     from: string;
+     to: string;
+     text: string;
+     readAt: string | null;
+     createdAt: string;
+}
+
+export interface Conversation {
+     user: { id: string; name: string; title: string | null; avatar: string | null };
+     canMessage: boolean;
+     online: boolean;
+     lastMessage: Message | null;
+     unread: number;
+}
+
 export interface LandingData {
      memberCount: number;
      postCount: number;

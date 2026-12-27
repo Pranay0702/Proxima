@@ -7,13 +7,15 @@ import userRoutes from './routes/user.route.js';
 import postRoutes from './routes/post.route.js';
 import connectionRoutes from './routes/connection.route.js';
 import notificationRoutes from './routes/notification.route.js';
+import messageRoutes from './routes/message.route.js';
 import publicRoutes from './routes/public.route.js';
 import { UPLOAD_DIR } from './middleware/upload.middleware.js';
+import { allowedOrigins } from './utils/origins.js';
 
 const app = express();
 
 app.use(cors({
-  origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((url) => url.trim().replace(/\/$/, '')),
+  origin: allowedOrigins(),
   credentials: true,
 }));
 app.use(express.json({ limit: '1mb' }));
@@ -28,6 +30,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/connections', connectionRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/messages', messageRoutes);
 app.use('/api/public', publicRoutes);
 
 app.use((req, res) => {

@@ -1,8 +1,10 @@
 import axios from 'axios';
-import type { AppNotification, ConnectionStatus, LandingData, Post, User1 } from '../interfaces/register.interface';
+import type { AppNotification, ConnectionStatus, Conversation, LandingData, Message, Post, User1 } from '../interfaces/register.interface';
+
+export const API_URL: string = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: API_URL,
 });
 
 api.interceptors.request.use((config) => {
@@ -80,3 +82,10 @@ export const disconnectUser = (id: string) => api.delete<{ connectionStatus: Con
 export const getNotifications = () => api.get<{ notifications: AppNotification[] }>('/notifications');
 export const markNotificationRead = (id: string) => api.put(`/notifications/${id}/read`);
 export const markAllNotificationsRead = () => api.put('/notifications/read');
+
+export const getConversations = () => api.get<{ conversations: Conversation[] }>('/messages');
+export const getUnreadMessages = () => api.get<{ unread: number }>('/messages/unread');
+export const getMessages = (userId: string, cursor?: string | null) =>
+  api.get<{ messages: Message[]; nextCursor: string | null }>(`/messages/${userId}`, { params: { cursor } });
+export const sendMessage = (userId: string, text: string) => api.post<{ message: Message }>(`/messages/${userId}`, { text });
+export const markMessagesRead = (userId: string) => api.put(`/messages/${userId}/read`);

@@ -7,10 +7,11 @@ import { randomBytes } from 'crypto';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import Connection, { pairKey } from '../model/connection.model.js';
+import Message from '../model/message.model.js';
 import Notification from '../model/notification.model.js';
 import Post from '../model/post.model.js';
 import User from '../model/user.model.js';
-import { connections, members, posts } from './seed-data.js';
+import { connections, members, messages, posts } from './seed-data.js';
 
 const HOUR = 60 * 60 * 1000;
 const uri = process.argv.includes('--local') ? 'mongodb://127.0.0.1:27018/proxima' : process.env.MONGO_URI;
@@ -20,6 +21,7 @@ async function removeOldDemo() {
   await Post.deleteMany({ author: { $in: ids } });
   await Connection.deleteMany({ $or: [{ from: { $in: ids } }, { to: { $in: ids } }] });
   await Notification.deleteMany({ $or: [{ user: { $in: ids } }, { actor: { $in: ids } }] });
+  await Message.deleteMany({ $or: [{ from: { $in: ids } }, { to: { $in: ids } }] });
   // Take back what demo members did on posts by real members.
   for (const post of await Post.find({ $or: [{ likedBy: { $in: ids } }, { 'comments.author': { $in: ids } }] })) {
     const isDemo = (id) => ids.some((demoId) => demoId.equals(id));
@@ -71,6 +73,18 @@ async function seed() {
     }
   }
   await Notification.create(notifications);
+
+  await Message.create(messages.map(({ with: other, minutesAgo, me, text, unread }) => {
+    const createdAt = new Date(now - minutesAgo * 60 * 1000);
+    return {
+      pair: pairKey(users[0]._id, users[other]._id),
+      from: me ? users[0] : users[other],
+      to: me ? users[other] : users[0],
+      text,
+      createdAt,
+      readAt: unread ? null : createdAt,
+    };
+  }));
   console.log(`✅ Demo ready: ${users.length} members, ${posts.length} posts`);
 }
 
