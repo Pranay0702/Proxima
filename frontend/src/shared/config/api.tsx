@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AppNotification, ConnectionStatus, Post, User1 } from '../interfaces/register.interface';
+import type { AppNotification, ConnectionStatus, LandingData, Post, User1 } from '../interfaces/register.interface';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
@@ -14,6 +14,11 @@ api.interceptors.request.use((config) => {
 export const clearSession = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('currentUser');
+};
+
+export const saveSession = (data: { token: string; user: unknown }) => {
+  localStorage.setItem('token', data.token);
+  localStorage.setItem('currentUser', JSON.stringify(data.user));
 };
 
 // An expired session sends the user back to the login page.
@@ -40,6 +45,10 @@ export const register = (data: { username: string; email: string; password: stri
 
 export const login = (data: { username: string; password: string; rememberMe: boolean }) =>
   api.post('/auth/login', data);
+
+export const demoLogin = () => api.post('/auth/demo');
+
+export const getLanding = () => api.get<LandingData>('/public/landing');
 
 export const getUserprofile = () => api.get<{ user: User1 }>('/users/profile');
 

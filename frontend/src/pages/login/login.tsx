@@ -7,8 +7,9 @@ import {
   User
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { login, errorMessage } from '../../shared/config/api';
+import { login, errorMessage, saveSession } from '../../shared/config/api';
 import { toast } from 'react-toastify';
+import DemoButton from '../../shared/components/DemoButton';
 
 interface FormErrors {
   [key: string]: string;
@@ -69,8 +70,7 @@ export default function Login() {
     setIsLoading(true);
     try {
       const res = await login({ ...formData, rememberMe });
-      localStorage.setItem('token', res.data.token);
-      localStorage.setItem('currentUser', JSON.stringify(res.data.user));
+      saveSession(res.data);
       navigate('/home', { replace: true });
     } catch (error) {
       toast.error(errorMessage(error));
@@ -171,6 +171,8 @@ export default function Login() {
               'Sign In'
             )}
           </button>
+
+          <DemoButton className="w-full rounded-xl py-3 font-semibold text-sm text-slate-200 border border-slate-700 hover:border-indigo-500 transition-all disabled:opacity-50" />
 
           {/* Sign Up Link */}
           <div className="mt-6 text-center text-xs text-slate-400">

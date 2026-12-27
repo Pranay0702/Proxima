@@ -7,6 +7,14 @@ export interface User__ {
      password: string;
      confirmPassword: string;}
 
+export interface LandingData {
+     memberCount: number;
+     postCount: number;
+     connectionCount: number;
+     demoAvailable: boolean;
+     members: { id: string; name: string; title: string | null; avatar: string | null }[];
+}
+
 export interface AppNotification {
      id: string;
      actorId: string | null;

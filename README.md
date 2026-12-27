@@ -33,6 +33,19 @@ npm run dev
 
 Open http://localhost:5173 and create an account.
 
+### 3. Demo data (optional)
+
+With the backend running, open a third terminal:
+
+```bash
+cd backend
+npm run seed:local
+```
+
+This adds sample members, posts and connections to the database, and a **Try demo** button appears on the site.
+Run it again at any time to reset the demo. Accounts people registered are not changed.
+If you use your own MongoDB, run `npm run seed` instead.
+
 ## Settings
 
 | File | Variable | Purpose |
