@@ -61,8 +61,16 @@ export const getUsers = (
   signal?: AbortSignal,
 ) => api.get<{ users: User1[] }>('/users/list', { params, signal });
 
-export const getPosts = (author?: string) => api.get<{ posts: Post[] }>('/posts', { params: { author } });
-export const createPost = (content: string) => api.post<{ post: Post }>('/posts', { content });
+export const getPosts = (params: { author?: string; cursor?: string | null }) =>
+  api.get<{ posts: Post[]; nextCursor: string | null }>('/posts', { params });
+export const createPost = (content: string, image: File | null) => {
+  const data = new FormData();
+  data.append('content', content);
+  if (image) data.append('image', image);
+  return api.post<{ post: Post }>('/posts', data);
+};
+export const editPost = (id: string, content: string) => api.put<{ post: Post }>(`/posts/${id}`, { content });
+export const deletePost = (id: string) => api.delete(`/posts/${id}`);
 export const likePost = (id: string) => api.post<{ likes: number; likedByUser: boolean }>(`/posts/${id}/like`);
 export const commentPost = (id: string, message: string) => api.post<{ post: Post }>(`/posts/${id}/comment`, { message });
 
