@@ -66,7 +66,7 @@ export default function Network() {
                         <ArrowLeft className="h-4 w-4" />
                         <span>Back</span>
                     </button>
-                    <h1 className="text-xl font-bold text-white">Network</h1>
+                    <h1 className="text-xl font-bold text-slate-50">Network</h1>
                 </div>
                 <span className="text-xs text-indigo-400 font-medium">{users.length} professionals found</span>
             </div>
@@ -147,15 +147,15 @@ export default function Network() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {users.map((user) => (
                     <div key={user._id} className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl hover:shadow-2xl hover:border-slate-700/60 transition-all group flex flex-col">
-                        <div className="h-16 bg-gradient-to-r from-indigo-900/20 to-purple-900/20 border-b border-slate-850/60" />
+                        <div className="h-16 bg-indigo-500/10 border-b border-slate-850/60" />
 
                         <div className="relative -mt-10 px-6 flex justify-between items-end">
-                            <img src={user.profileImage || profile1} alt={user.username} className="w-20 h-20 rounded-full object-cover border-4 border-[#070913] group-hover:border-indigo-500/50 transition-all" />
+                            <img src={user.profileImage || profile1} alt={user.username} className="w-20 h-20 rounded-full object-cover border-4 border-canvas group-hover:border-indigo-500/50 transition-all" />
                         </div>
 
                         <div className="p-6 pt-3 flex-1 flex flex-col justify-between">
                             <div>
-                                <h3 className="text-lg font-bold text-white mb-0.5"><MemberLink id={user._id}>{user.username}</MemberLink></h3>
+                                <h3 className="text-lg font-bold text-slate-50 mb-0.5"><MemberLink id={user._id}>{user.username}</MemberLink></h3>
                                 <p className="text-xs text-slate-400 mb-2 font-medium">{user.jobTitle}</p>
                                 
                                 <div className="space-y-1.5 text-xs text-slate-500 my-4">

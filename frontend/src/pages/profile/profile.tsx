@@ -188,17 +188,17 @@ export default function Profile() {
                 <div className="flex gap-3">
                     {isEditing ? (
                         <>
-                            <button type="button" onClick={handleCancel} className="flex items-center gap-1.5 bg-slate-850 hover:bg-slate-805 text-slate-300 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-800 transition-all">
+                            <button type="button" onClick={handleCancel} className="flex items-center gap-1.5 bg-slate-850 hover:bg-slate-800 text-slate-300 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-800 transition-all">
                                 <X className="h-4.5 w-4.5" />
                                 <span>Cancel</span>
                             </button>
-                            <button type="button" onClick={handleSave} disabled={saving} className="disabled:opacity-50 flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
+                            <button type="button" onClick={handleSave} disabled={saving} className="disabled:opacity-50 flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all">
                                 <Save className="h-4.5 w-4.5" />
                                 <span>{saving ? 'Saving...' : 'Save Changes'}</span>
                             </button>
                         </>
                     ) : (
-                        <button type="button" onClick={startEditing} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20">
+                        <button type="button" onClick={startEditing} className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all">
                             <Edit3 className="h-4 w-4" />
                             <span>Edit Profile</span>
                         </button>
@@ -237,7 +237,7 @@ export default function Profile() {
                         <img 
                             src={avatarSrc}
                             alt="Profile"
-                            className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-4 border-[#070913] bg-slate-950 shadow-xl"
+                            className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-4 border-canvas bg-slate-950 shadow-xl"
                         />
                         {isEditing && (
                             <>

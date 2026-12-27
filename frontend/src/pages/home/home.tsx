@@ -53,7 +53,7 @@ export default function Home() {
               alt={currentProfile.username}
               className="w-20 h-20 rounded-full mx-auto border-2 border-indigo-500/50 object-cover mb-4"
             />
-            <h3 className="text-lg font-bold text-white mb-1">{currentProfile.username}</h3>
+            <h3 className="text-lg font-bold text-slate-50 mb-1">{currentProfile.username}</h3>
             <p className="text-xs text-slate-400 mb-4 truncate">{currentProfile.jobTitle || "No title"}</p>
             
             <div className="flex justify-around border-t border-slate-800/80 pt-4 text-xs">
@@ -79,7 +79,7 @@ export default function Home() {
             <Users className="h-4 w-4 text-indigo-400" />
             <span>Find Professionals</span>
           </Link>
-          <Link to="/" className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-slate-300 hover:text-slate-100 hover:bg-slate-800/50 transition-all text-left no-underline">
+          <Link to="/about" className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-slate-300 hover:text-slate-100 hover:bg-slate-800/50 transition-all text-left no-underline">
             <BookOpen className="h-4 w-4 text-indigo-400" />
             <span>Learn More</span>
           </Link>
@@ -87,7 +87,7 @@ export default function Home() {
       </aside>
 
       {/* Center Feed */}
-      <main className="lg:col-span-2 space-y-6">
+      <main className="order-first lg:order-none lg:col-span-2 space-y-6">
         <PostComposer avatar={currentProfile?.profileImage} inputRef={postInputRef} onPosted={setNewPost} />
         <PostList newPost={newPost} emptyText="No posts yet. Be the first to share something." />
       </main>

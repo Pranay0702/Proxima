@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, Link, NavLink, useNavigate, useLocation, useOutletContext } from "react-router-dom";
-import { Briefcase, Compass, Search, House, Bell, LogOut, MessageCircle, Users, X, type LucideIcon } from "lucide-react";
+import { Briefcase, Search, House, Bell, LogOut, MessageCircle, Users, X, type LucideIcon } from "lucide-react";
 import { toast } from "react-toastify";
 import {
   clearSession,
@@ -13,6 +13,8 @@ import {
 } from "../config/api";
 import type { AppNotification, User1 } from "../interfaces/register.interface";
 import { socket, useSocketEvent } from "../realtime/socket";
+import Logo from "../components/Logo";
+import ThemeToggle from "../components/ThemeToggle";
 import { timeAgo } from "../utils/timeAgo";
 import { useSearch } from "../context/SearchContext";
 import profile1 from "../../imgs/profile1.jpg";
@@ -150,16 +152,15 @@ export default function AuthLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070913] text-slate-100 flex flex-col font-sans selection:bg-indigo-500/30">
+    <div className="min-h-screen bg-canvas text-slate-100 flex flex-col font-sans selection:bg-indigo-500/30">
       {/* Navbar Header */}
       <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-md">
         <div className="w-full max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           
           {/* Logo & Search */}
           <div className="flex items-center gap-6 flex-1 max-w-md">
-            <Link to="/home" className="flex items-center gap-2 text-indigo-400 no-underline hover:text-indigo-300 transition-colors">
-              <Compass className="h-6 w-6 animate-pulse" />
-              <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Proxima</span>
+            <Link to="/home" className="flex items-center gap-2 text-slate-50">
+              <Logo className="h-7" />
             </Link>
             
             {/* Global Search Bar */}
@@ -201,6 +202,8 @@ export default function AuthLayout() {
             </button>
 
             <NavItem to="/profile" label="Profile" avatar={profile?.profileImage || profile1} className="hidden md:flex" />
+
+            <ThemeToggle />
 
             <button
               type="button"

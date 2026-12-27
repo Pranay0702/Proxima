@@ -9,6 +9,7 @@ import Profile from './pages/profile/profile.tsx';
 import Member from './pages/member/member.tsx';
 import Jobs from './pages/jobs/jobs.tsx';
 import Messages from './pages/messages/messages.tsx';
+import About from './pages/about/about.tsx';
 import Landing from './pages/landing/landing.tsx';
 import { SearchProvider } from './shared/context/SearchContext.tsx';
 import AuthLayout from './shared/layouts/AuthLayout.tsx';
@@ -17,6 +18,7 @@ function App() {
   return (
     <Routes>
       <Route path='/' element={<Landing />} />
+      <Route path='/about' element={<About />} />
 
       <Route path='/register' element={
         <LoginGuard>

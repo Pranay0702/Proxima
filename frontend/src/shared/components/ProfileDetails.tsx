@@ -8,7 +8,7 @@ export default function ProfileDetails({ user }: { user: User1 }) {
     return (
         <div className="space-y-6">
             <div className="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 shadow-xl">
-                <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-1">{user.username}</h1>
+                <h1 className="text-2xl md:text-3xl font-extrabold text-slate-50 mb-1">{user.username}</h1>
                 <p className="text-sm text-slate-400 mb-4 font-medium">{[user.jobTitle, user.company].filter(Boolean).join(' at ')}</p>
 
                 <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 mb-6 border-b border-slate-850/80 pb-6">

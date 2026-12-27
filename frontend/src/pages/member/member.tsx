@@ -60,7 +60,7 @@ function MemberProfile({ id }: { id: string }) {
             <img src={user.coverImage || cover1} alt="Cover" className="w-full h-full object-cover" />
           </div>
           <div className="relative px-8 -mt-16 md:-mt-20 flex flex-wrap items-end justify-between gap-4">
-            <img src={user.profileImage || profile1} alt={user.username} className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-4 border-[#070913] bg-slate-950 shadow-xl" />
+            <img src={user.profileImage || profile1} alt={user.username} className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border-4 border-canvas bg-slate-950 shadow-xl" />
             <div className="w-56 space-y-2">
               {user.connectionStatus === 'connected' && (
                 <Link to={`/messages/${user._id}`} className="flex items-center justify-center gap-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-xl transition-all">
