@@ -1,4 +1,4 @@
-import User from '../model/user.model.js';
+import User, { DEMO_USERNAME } from '../model/user.model.js';
 import bcrypt from 'bcryptjs';
 import JWT from 'jsonwebtoken';
 import { isDuplicateKeyError } from '../utils/format.js';
@@ -36,6 +36,12 @@ export async function register(req, res) {
   res.status(201).json({ message: 'User successfully registered' });
 }
 
+const sessionFor = (user, expiresIn) => ({
+  message: 'Login successful',
+  token: JWT.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn }),
+  user: { _id: user._id, username: user.username, email: user.email },
+});
+
 export async function login(req, res) {
   const { username, password, rememberMe } = req.body ?? {};
   // Requiring strings also blocks query objects such as {"$ne": null}.
@@ -49,10 +55,12 @@ export async function login(req, res) {
     return res.status(400).json({ message: 'Incorrect username or password' });
   }
 
-  const token = JWT.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: rememberMe === true ? '30d' : '1d' });
-  res.json({
-    message: 'Login successful',
-    token,
-    user: { _id: user._id, username: user.username, email: user.email },
-  });
+  res.json(sessionFor(user, rememberMe === true ? '30d' : '1d'));
+}
+
+// Signs a visitor in to the seeded demo account without a password.
+export async function demoLogin(req, res) {
+  const user = await User.findOne({ username: DEMO_USERNAME, isDemo: true });
+  if (!user) return res.status(404).json({ message: 'The demo is not set up. Run "npm run seed" in the backend.' });
+  res.json(sessionFor(user, '1d'));
 }

@@ -80,6 +80,12 @@ export async function updateUser(req, res) {
   const user = await User.findById(req.user.id);
   if (!user) return reject(401, 'User not found');
 
+  // Every visitor shares the demo account, so nobody may lock the others out of it.
+  const changesLogin = body.password || ['username', 'email'].some((f) => body[f] !== undefined && body[f] !== user[f]);
+  if (user.isDemo && changesLogin) {
+    return reject(403, 'The demo account cannot change its username, email or password');
+  }
+
   for (const field of ['username', 'email']) {
     if (body[field] === undefined) continue;
     if (!body[field].trim()) return reject(400, `${field} cannot be empty`);

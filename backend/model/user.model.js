@@ -29,7 +29,11 @@ const userSchema = new mongoose.Schema({
     experience:[experienceSchema],
     education:[educationSchema],
     password: {type: String, required: true},
+    // Set only by scripts/seed.js, which replaces these accounts each time it runs.
+    isDemo: {type: Boolean, default: false, index: true},
 }, {timestamps: true});
+
+export const DEMO_USERNAME = 'Demo User';
 
 const User = mongoose.model('User', userSchema);
 export default User;

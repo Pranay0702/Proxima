@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import profile1 from "../../imgs/profile1.jpg";
+import type { LandingData } from "../../shared/interfaces/register.interface";
 import { motion, useTransform, useSpring, useMotionValue } from "framer-motion";
 
 // --- Types ---
 export type AnimationPhase = "scatter" | "line" | "circle" | "bottom-strip";
 
+type Member = LandingData["members"][number];
+
 interface FlipCardProps {
-    src: string;
+    member: Member;
     index: number;
-    total: number;
-    phase: AnimationPhase;
     target: { x: number; y: number; rotation: number; scale: number; opacity: number };
 }
 
@@ -17,10 +19,8 @@ const IMG_WIDTH = 60;  // Reduced from 100
 const IMG_HEIGHT = 85; // Reduced from 140
 
 function FlipCard({
-    src,
+    member,
     index,
-    total,
-    phase,
     target,
 }: FlipCardProps) {
     return (
@@ -60,8 +60,8 @@ function FlipCard({
                     style={{ backfaceVisibility: "hidden" }}
                 >
                     <img
-                        src={src}
-                        alt={`hero-${index}`}
+                        src={member.avatar || profile1}
+                        alt={member.name}
                         className="h-full w-full object-cover"
                     />
                     <div className="absolute inset-0 bg-black/20 transition-colors duration-300 hover:bg-transparent" />
@@ -73,8 +73,8 @@ function FlipCard({
                     style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
                 >
                     <div className="text-center">
-                        <p className="text-[7px] font-extrabold text-indigo-400 uppercase tracking-widest mb-0.5">Proxima</p>
-                        <p className="text-[10px] font-semibold text-slate-200">Connect</p>
+                        <p className="text-[8px] font-bold text-slate-100 break-words mb-0.5">{member.name}</p>
+                        <p className="text-[6px] text-indigo-300 break-words">{member.title}</p>
                     </div>
                 </div>
             </motion.div>
@@ -83,36 +83,14 @@ function FlipCard({
 }
 
 // --- Main Hero Component ---
-const TOTAL_IMAGES = 19;
 const MAX_SCROLL = 3000; // Virtual scroll range
-
-// Unsplash Images for professionals/connections preview
-const IMAGES = [
-    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&q=80",
-    "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&q=80",
-    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80",
-    "https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?w=150&q=80",
-    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80",
-    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&q=80",
-    "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=150&q=80",
-    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&q=80",
-    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&q=80",
-    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&q=80",
-    "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&q=80",
-    "https://images.unsplash.com/photo-1530268729831-4b0b9e170218?w=150&q=80",
-    "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80",
-    "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&q=80",
-    "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=150&q=80",
-    "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&q=80",
-    "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&q=80",
-    "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?w=150&q=80",
-    "https://images.unsplash.com/photo-1506803682981-6e718a9dd3ee?w=150&q=80",
-];
 
 // Helper for linear interpolation
 const lerp = (start: number, end: number, t: number) => start * (1 - t) + end * t;
 
-export default function ScrollMorphHero() {
+export default function ScrollMorphHero({ data }: { data: LandingData | null }) {
+    const members = data?.members ?? [];
+    const total = members.length;
     const [introPhase, setIntroPhase] = useState<AnimationPhase>("scatter");
     const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
     const containerRef = useRef<HTMLDivElement>(null);
@@ -225,14 +203,14 @@ export default function ScrollMorphHero() {
 
     // --- Random Scatter Positions ---
     const scatterPositions = useMemo(() => {
-        return IMAGES.map(() => ({
+        return Array.from({ length: total }, () => ({
             x: (Math.random() - 0.5) * 1500,
             y: (Math.random() - 0.5) * 1000,
             rotation: (Math.random() - 0.5) * 180,
             scale: 0.6,
             opacity: 0,
         }));
-    }, []);
+    }, [total]);
 
     // --- Render Loop (Manual Calculation for Morph) ---
     const [morphValue, setMorphValue] = useState(0);
@@ -272,9 +250,10 @@ export default function ScrollMorphHero() {
                         initial={{ opacity: 0 }}
                         animate={introPhase === "circle" && morphValue < 0.5 ? { opacity: 0.5 - morphValue } : { opacity: 0 }}
                         transition={{ duration: 1, delay: 0.2 }}
-                        className="mt-6 text-xs font-bold tracking-[0.35em] text-indigo-500 uppercase animate-pulse"
+                        className="mt-6 text-xs font-bold tracking-[0.35em] text-indigo-500 uppercase"
                     >
-                        SCROLL TO EXPLORE
+                        {/* Pulses on its own element, or it would cancel the fade above. */}
+                        <span className="animate-pulse">SCROLL TO EXPLORE</span>
                     </motion.p>
                 </div>
 
@@ -287,21 +266,26 @@ export default function ScrollMorphHero() {
                         Discover Proxima
                     </h2>
                     <p className="text-slate-400 text-sm md:text-base leading-relaxed max-w-lg">
-                        A stunning environment connecting professionals, creators, and developers worldwide. <br />
-                        Scroll to rotate and explore members of our growing ecosystem.
+                        {data && (
+                            <>
+                                {data.memberCount} {data.memberCount === 1 ? "member" : "members"} · {data.connectionCount} {data.connectionCount === 1 ? "connection" : "connections"} · {data.postCount} {data.postCount === 1 ? "post" : "posts"}
+                                <br />
+                            </>
+                        )}
+                        Scroll to rotate and meet the newest members.
                     </p>
                 </motion.div>
 
                 {/* Cards Container */}
                 <div className="relative flex items-center justify-center w-full h-full">
-                    {IMAGES.slice(0, TOTAL_IMAGES).map((src, i) => {
+                    {members.map((member, i) => {
                         let target = { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1 };
 
                         if (introPhase === "scatter") {
                             target = scatterPositions[i];
                         } else if (introPhase === "line") {
                             const lineSpacing = 70;
-                            const lineTotalWidth = TOTAL_IMAGES * lineSpacing;
+                            const lineTotalWidth = total * lineSpacing;
                             const lineX = i * lineSpacing - lineTotalWidth / 2;
                             target = { x: lineX, y: 0, rotation: 0, scale: 1, opacity: 1 };
                         } else {
@@ -310,7 +294,7 @@ export default function ScrollMorphHero() {
 
                             // Calculate Circle Position
                             const circleRadius = Math.min(minDimension * 0.35, 300);
-                            const circleAngle = (i / TOTAL_IMAGES) * 360;
+                            const circleAngle = (i / total) * 360;
                             const circleRad = (circleAngle * Math.PI) / 180;
                             const circlePos = {
                                 x: Math.cos(circleRad) * circleRadius,
@@ -327,7 +311,7 @@ export default function ScrollMorphHero() {
 
                             const spreadAngle = isMobile ? 90 : 120;
                             const startAngle = -90 - (spreadAngle / 2);
-                            const step = spreadAngle / (TOTAL_IMAGES - 1);
+                            const step = spreadAngle / Math.max(total - 1, 1);
 
                             const scrollProgress = Math.min(Math.max(rotateValue / 360, 0), 1);
                             const maxRotation = spreadAngle * 0.75;
@@ -355,11 +339,9 @@ export default function ScrollMorphHero() {
 
                         return (
                             <FlipCard
-                                key={i}
-                                src={src}
+                                key={member.id}
+                                member={member}
                                 index={i}
-                                total={TOTAL_IMAGES}
-                                phase={introPhase}
                                 target={target}
                             />
                         );

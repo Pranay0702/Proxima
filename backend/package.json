@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "nodemon index.js",
     "start": "node index.js",
-    "dev:local": "node scripts/dev-local.js"
+    "dev:local": "node scripts/dev-local.js",
+    "seed": "node scripts/seed.js",
+    "seed:local": "node scripts/seed.js --local"
   },
   "keywords": [],
   "author": "Pranay Shakya",
