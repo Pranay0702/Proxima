@@ -1,4 +1,5 @@
 import Post from '../model/post.model.js';
+import { notify } from '../model/notification.model.js';
 import { toPublicUrl } from '../utils/format.js';
 
 const AUTHOR_FIELDS = 'username profileImage jobTitle company';
@@ -56,7 +57,9 @@ export async function likePost(req, res) {
     { returnDocument: 'after' },
   );
   const liked = Boolean(post);
-  if (!liked) {
+  if (liked) {
+    await notify({ user: post.author, actor: userId, type: 'like' });
+  } else {
     post = await Post.findOneAndUpdate(
       { _id: id, likedBy: userId },
       { $pull: { likedBy: userId }, $inc: { likes: -1 } },
@@ -81,5 +84,6 @@ export async function commentPost(req, res) {
     .populate('comments.author', 'username');
   if (!post) return res.status(404).json({ message: 'Post not found' });
 
+  if (post.author) await notify({ user: post.author._id, actor: req.user.id, type: 'comment' });
   res.status(201).json({ post: formatPost(post, req.user.id) });
 }

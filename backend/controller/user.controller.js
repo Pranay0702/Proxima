@@ -1,4 +1,5 @@
 import User from '../model/user.model.js';
+import Connection from '../model/connection.model.js';
 import bcrypt from 'bcryptjs';
 import fs from 'fs/promises';
 import path from 'path';
@@ -26,18 +27,31 @@ export async function getUserList(req, res) {
     ]));
   }
 
-  // Email and phone are private: other members never receive them.
-  const users = await User.find({ $and: conditions })
-    .select('-password -__v -email -phone')
-    .sort({ createdAt: -1 })
-    .limit(100);
-  res.json({ users: users.map(formatUser) });
+  const [users, connections] = await Promise.all([
+    // Email and phone are private: other members never receive them.
+    User.find({ $and: conditions }).select('-password -__v -email -phone').sort({ createdAt: -1 }).limit(100),
+    Connection.find({ $or: [{ from: req.user.id }, { to: req.user.id }] }),
+  ]);
+
+  const statusByUser = new Map(connections.map((c) => {
+    const sentByMe = String(c.from) === req.user.id;
+    const status = c.status === 'accepted' ? 'connected' : sentByMe ? 'pending' : 'incoming';
+    return [String(sentByMe ? c.to : c.from), status];
+  }));
+
+  res.json({
+    users: users.map((u) => ({ ...formatUser(u), connectionStatus: statusByUser.get(String(u._id)) ?? 'none' })),
+  });
 }
 
 export async function getProfile(req, res) {
   const user = await User.findById(req.user.id);
   if (!user) return res.status(401).json({ message: 'User not found' });
-  res.json({ user: formatUser(user) });
+  const connectionCount = await Connection.countDocuments({
+    status: 'accepted',
+    $or: [{ from: user._id }, { to: user._id }],
+  });
+  res.json({ user: { ...formatUser(user), connectionCount } });
 }
 
 export async function updateUser(req, res) {

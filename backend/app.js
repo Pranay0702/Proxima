@@ -5,6 +5,8 @@ import multer from 'multer';
 import authRoutes from './routes/auth.route.js';
 import userRoutes from './routes/user.route.js';
 import postRoutes from './routes/post.route.js';
+import connectionRoutes from './routes/connection.route.js';
+import notificationRoutes from './routes/notification.route.js';
 import { UPLOAD_DIR } from './middleware/upload.middleware.js';
 
 const app = express();
@@ -23,6 +25,8 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/posts', postRoutes);
+app.use('/api/connections', connectionRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Not found' });
