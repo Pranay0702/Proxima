@@ -13,7 +13,7 @@ import { UPLOAD_DIR } from './middleware/upload.middleware.js';
 const app = express();
 
 app.use(cors({
-  origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((url) => url.trim()),
+  origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((url) => url.trim().replace(/\/$/, '')),
   credentials: true,
 }));
 app.use(express.json({ limit: '1mb' }));

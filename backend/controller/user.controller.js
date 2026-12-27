@@ -2,8 +2,8 @@ import User from '../model/user.model.js';
 import Connection, { pairKey, statusFor } from '../model/connection.model.js';
 import bcrypt from 'bcryptjs';
 import fs from 'fs/promises';
-import path from 'path';
 import { formatUser, isDuplicateKeyError, searchRegex } from '../utils/format.js';
+import { storeImage } from '../utils/storage.js';
 
 const queryText = (value) => (typeof value === 'string' ? value.trim() : '');
 
@@ -114,11 +114,6 @@ export async function updateUser(req, res) {
     user.password = await bcrypt.hash(body.password, 10);
   }
 
-  for (const field of ['profileImage', 'coverImage']) {
-    const file = req.files?.[field]?.[0];
-    if (file) user[field] = `uploads/${path.basename(file.path)}`;
-  }
-
   try {
     await user.save();
   } catch (e) {
@@ -126,6 +121,20 @@ export async function updateUser(req, res) {
     if (e.name === 'ValidationError') return reject(400, e.message);
     await reject(500, 'Internal server error');
     return console.error(e);
+  }
+
+  // Photos come last, so a rejected change above never replaces the current photo.
+  if (files.length > 0) {
+    try {
+      for (const field of ['profileImage', 'coverImage']) {
+        const file = req.files[field]?.[0];
+        if (file) user[field] = await storeImage(file, `${user._id}-${field}`);
+      }
+      await user.save();
+    } catch (e) {
+      console.error('Could not store image:', e.message);
+      return reject(502, 'Your details were saved, but the photo could not be uploaded. Please try again.');
+    }
   }
   res.json({ user: formatUser(user) });
 }

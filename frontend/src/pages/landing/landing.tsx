@@ -13,10 +13,19 @@ export default function Landing() {
 
     const [data, setData] = useState<LandingData | null>(null);
 
+    const [status, setStatus] = useState("");
+
     useEffect(() => {
+        // Free hosting puts the server to sleep, and waking it takes up to a minute.
+        const timer = setTimeout(() => setStatus("Waking up the server, this can take a minute..."), 3000);
         getLanding()
-            .then(res => setData(res.data))
-            .catch(err => console.error("Error loading landing data:", err));
+            .then(res => {
+                setData(res.data);
+                setStatus("");
+            })
+            .catch(() => setStatus("Cannot reach the server right now. Please try again shortly."))
+            .finally(() => clearTimeout(timer));
+        return () => clearTimeout(timer);
     }, []);
 
     return (
@@ -47,6 +56,10 @@ export default function Landing() {
                     </nav>
                 </div>
             </header>
+
+            {status && (
+                <p role="status" className="fixed top-20 inset-x-4 z-40 text-center text-sm text-slate-400">{status}</p>
+            )}
 
             {/* Scroll Morph Hero Container */}
             <main className="h-[calc(100vh-3.5rem)] pt-16">
