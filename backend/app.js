@@ -1,30 +1,45 @@
+import 'dotenv/config';
 import express from 'express';
+import cors from 'cors';
+import multer from 'multer';
 import authRoutes from './routes/auth.route.js';
 import userRoutes from './routes/user.route.js';
-import postRoutes from './routes/post.route.js'
-import cors from 'cors';
-import dotenv from 'dotenv';
-import path from 'path';
-import {fileURLToPath} from 'url';
+import postRoutes from './routes/post.route.js';
+import { UPLOAD_DIR } from './middleware/upload.middleware.js';
 
-dotenv.config();
 const app = express();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-app.use(express.json({ limit: '10mb' }));  
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-
 app.use(cors({
-    origin: 'http://localhost:5173', // Adjusted to match frontend URL
-    credentials: true,
-}))
+  origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((url) => url.trim()),
+  credentials: true,
+}));
+app.use(express.json({ limit: '1mb' }));
+app.use('/uploads', express.static(UPLOAD_DIR));
+
+app.get('/', (req, res) => {
+  res.send('Welcome to the backend server!');
+});
 
 app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes); 
-app.use('/api/posts', postRoutes)
+app.use('/api/users', userRoutes);
+app.use('/api/posts', postRoutes);
 
-export default app 
+app.use((req, res) => {
+  res.status(404).json({ message: 'Not found' });
+});
+
+// Express 5 forwards errors thrown by async handlers here.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err instanceof multer.MulterError) {
+    const message = err.code === 'LIMIT_FILE_SIZE' ? 'Image is too large. Max 2MB.' : err.message;
+    return res.status(400).json({ message });
+  }
+  if (err.name === 'ValidationError') return res.status(400).json({ message: err.message });
+  if (err.name === 'CastError') return res.status(400).json({ message: 'Invalid value' });
+  if (err.status >= 400 && err.status < 500) return res.status(err.status).json({ message: err.message });
+  console.error(err);
+  res.status(500).json({ message: 'Internal server error' });
+});
+
+export default app;

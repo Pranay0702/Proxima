@@ -1,151 +1,97 @@
 import User from '../model/user.model.js';
-import multer from "multer";
-import path from "path";
 import bcrypt from 'bcryptjs';
+import fs from 'fs/promises';
+import path from 'path';
+import { formatUser, isDuplicateKeyError, searchRegex } from '../utils/format.js';
 
-// Storage configuration
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/"); // Folder to save files
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname);
-    cb(null, Date.now() + "-" + file.fieldname + ext);
-  },
-});
-
-// File filter (optional: only images)
-const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith("image/")) {
-    cb(null, true);
-  } else {
-    cb(new Error("Not an image file"), false);
-  }
-};
-
-export const upload = multer({ storage, fileFilter });
+const queryText = (value) => (typeof value === 'string' ? value.trim() : '');
 
 export async function getUserList(req, res) {
+  const search = queryText(req.query.search);
+  const location = queryText(req.query.location);
+  const industry = queryText(req.query.industry);
+  const experience = queryText(req.query.experience);
+  const conditions = [{ _id: { $ne: req.user.id } }];
+
+  const matchAny = (value, fields) => {
+    const regex = searchRegex(value);
+    return { $or: fields.map((field) => ({ [field]: regex })) };
+  };
+  if (search) conditions.push(matchAny(search, ['username', 'location', 'jobTitle', 'company', 'skills']));
+  if (location) conditions.push(matchAny(location, ['location']));
+  if (industry) conditions.push(matchAny(industry, ['jobTitle', 'company']));
+  if (experience) {
+    conditions.push(matchAny(experience, [
+      'jobTitle', 'experience.title', 'experience.company', 'experience.duration', 'experience.description',
+    ]));
+  }
+
+  // Email and phone are private: other members never receive them.
+  const users = await User.find({ $and: conditions })
+    .select('-password -__v -email -phone')
+    .sort({ createdAt: -1 })
+    .limit(100);
+  res.json({ users: users.map(formatUser) });
+}
+
+export async function getProfile(req, res) {
+  const user = await User.findById(req.user.id);
+  if (!user) return res.status(401).json({ message: 'User not found' });
+  res.json({ user: formatUser(user) });
+}
+
+export async function updateUser(req, res) {
+  const files = [req.files?.profileImage?.[0], req.files?.coverImage?.[0]].filter(Boolean);
+  // Do not keep uploaded images when the update is rejected.
+  const reject = async (status, message) => {
+    await Promise.all(files.map((file) => fs.unlink(file.path).catch(() => {})));
+    return res.status(status).json({ message });
+  };
+
+  const body = req.body ?? {};
+  const user = await User.findById(req.user.id);
+  if (!user) return reject(401, 'User not found');
+
+  for (const field of ['username', 'email']) {
+    if (body[field] === undefined) continue;
+    if (!body[field].trim()) return reject(400, `${field} cannot be empty`);
+    user[field] = body[field].trim();
+  }
+  // These are optional, so an empty string clears them.
+  for (const field of ['location', 'jobTitle', 'company', 'phone', 'description']) {
+    if (body[field] !== undefined) user[field] = body[field];
+  }
+  for (const field of ['skills', 'experience', 'education']) {
+    if (body[field] === undefined) continue;
+    try {
+      const list = JSON.parse(body[field]);
+      if (!Array.isArray(list)) throw new Error('not a list');
+      user[field] = list;
+    } catch {
+      return reject(400, `Invalid ${field}`);
+    }
+  }
+
+  if (body.password) {
+    if (body.password.length < 6) return reject(400, 'Password must be at least 6 characters');
+    if (!body.currentPassword || !(await bcrypt.compare(body.currentPassword, user.password))) {
+      return reject(400, 'Current password is incorrect');
+    }
+    user.password = await bcrypt.hash(body.password, 10);
+  }
+
+  for (const field of ['profileImage', 'coverImage']) {
+    const file = req.files?.[field]?.[0];
+    if (file) user[field] = `uploads/${path.basename(file.path)}`;
+  }
+
   try {
-    const {search = '', location = '', industry = '', experience = ''} = req.query;
-    let andConditions = [];
-
-    if (search.trim() !== ''){
-      const regex = new RegExp(search, 'i');
-      andConditions.push({
-        $or: [
-          {username: regex},
-          {email: regex},
-          {location: regex},
-          {jobTitle: regex},
-          {company: regex}
-        ]
-      });
-    }
-
-    if (location.trim() !== '') {
-      andConditions.push({ location: new RegExp(location, 'i') });
-    }
-
-    if (industry.trim() !== '') {
-      const indRegex = new RegExp(industry, 'i');
-      andConditions.push({
-        $or: [
-          {jobTitle: indRegex},
-          {company: indRegex}
-        ]
-      });
-    }
-
-    if (experience.trim() !== '') {
-      const expRegex = new RegExp(experience, 'i');
-      andConditions.push({
-        experience: {
-          $elemMatch: {
-            $or: [
-              {title: expRegex},
-              {company: expRegex},
-              {duration: expRegex},
-              {description: expRegex}
-            ]
-          }
-        }
-      });
-    }
-
-    const query = andConditions.length > 0 ? { $and: andConditions } : {};
-
-    const users = await User.find(query, {password: 0, __v:0}); //excludes the password of users and __v
-    return  res.status(200).json({users});
-  }catch (e){
-    console.error(e);
-    return res.status(500).json({message: "Internal server error"});
-  }  
-}
-
-export async function getUserID(req, res){
-  try{
-    console.log("Decoded user from token:",req.user);
-    const user = await User.findById(req.user.id, {password: 0, __v:0});
-    if(!user) return res.status(400).json({message: "User not found"});
-
-    const serverUrl = process.env.SERVER_URL || "http://localhost:3000";
-    if (user.profileImage) user.profileImage = `${serverUrl}/${user.profileImage.replace(/\\/g, "/")}`;
-    if (user.coverImage) user.coverImage = `${serverUrl}/${user.coverImage.replace(/\\/g, "/")}`;
-    return res.status(200).json({user});
-  }catch (e){
-    console.error(e);
-    return res.status(500).json({message: "Internal server error"});
+    await user.save();
+  } catch (e) {
+    if (isDuplicateKeyError(e)) return reject(400, 'Username or email already taken');
+    if (e.name === 'ValidationError') return reject(400, e.message);
+    await reject(500, 'Internal server error');
+    return console.error(e);
   }
+  res.json({ user: formatUser(user) });
 }
-
-export async function updateUser (req,res){
-  try{
-    const userId = req.user.id;
-    const {username, email, location, jobTitle, company,phone,description,skills,experience,education,password} = req.body;
-    const updates = {};
-    if (username) updates.username = username;
-    if (email) updates.email = email;
-    if (location) updates.location = location;
-    if (jobTitle) updates.jobTitle = jobTitle;
-    if (company) updates.company = company;
-    if (phone) updates.phone = phone;
-    if (description) updates.description = description;
-    if (skills) updates.skills = JSON.parse(skills);
-    if (experience) updates.experience = JSON.parse(experience);
-    if (education) updates.education = JSON.parse(education);
-    if (password) {
-      updates.password = await bcrypt.hash(password, 10);
-    }
-
-    if (req.files?.profileImage) {
-      updates.profileImage = req.files.profileImage[0].path;
-    }
-    if (req.files?.coverImage) {
-      updates.coverImage = req.files.coverImage[0].path;
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(userId, updates,{
-      new: true, 
-      runValidators: true,
-    }).select("-password -__v");
-
-    if (!updatedUser){
-      return res.status(400).json({message: "User not found"});
-    }
-
-    const serverUrl = process.env.SERVER_URL || "http://localhost:3000";
-    if (updatedUser.profileImage) {
-      updatedUser.profileImage = `${serverUrl}/${updatedUser.profileImage.replace(/\\/g, "/")}`;
-    }
-    if (updatedUser.coverImage) {
-      updatedUser.coverImage = `${serverUrl}/${updatedUser.coverImage.replace(/\\/g, "/")}`;
-    }
-    return res.status(200).json({user: updatedUser}); 
-  }catch (e){
-    console.error(e);
-    return res.status(500).json({message: "Internal server error"});
-  }
-}
-
-

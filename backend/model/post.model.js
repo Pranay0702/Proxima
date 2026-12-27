@@ -9,6 +9,7 @@ const postSchema = new mongoose.Schema({
   content: {type: String, required: true, trim: true},
   image: {type: String},
   likes: {type: Number, default: 0},
+  likedBy: [{type: mongoose.Schema.Types.ObjectId, ref: 'User'}],
   comments: [{author: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     message: String,
     createdAt: { type: Date, default: Date.now }}],
